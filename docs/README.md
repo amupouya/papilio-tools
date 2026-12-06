@@ -11,5 +11,7 @@ DB, and brokers and background jobs belong to Papilio Tasks.
 Use [asyncio worker helpers](asyncio.md) to run synchronous work in a thread
 or process pool from async code.
 
+Use [Discovery](discovery.md) to select files from one or more roots.
+
 See the [changelog](../CHANGELOG.md) for available capabilities and the
 [contributor guide](../CONTRIBUTING.md) for testing installed distributions.

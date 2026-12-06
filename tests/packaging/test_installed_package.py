@@ -9,10 +9,14 @@ from importlib.resources import files
 from sys import modules, stdlib_module_names
 
 before = set(modules)
+from papilio_tools import discovery
 from papilio_tools.asyncio import process, thread
 
 assert callable(thread.run)
 assert callable(process.run)
+assert callable(discovery.find_named)
+assert callable(discovery.load_module)
+assert callable(discovery.classes)
 loaded = {name.split('.')[0] for name in set(modules) - before}
 # multiprocessing registers an alias for the interpreter's main module.
 assert loaded <= stdlib_module_names | {'papilio_tools', '__mp_main__'}, sorted(loaded)

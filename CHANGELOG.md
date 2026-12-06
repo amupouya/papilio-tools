@@ -7,3 +7,7 @@
 - Add strict typing, package builds, and isolated installed-wheel checks.
 - Add asyncio thread and process helpers for single calls, managed pools,
   bounded batches, and optional cancellable process workers.
+- Add discovery selectors for a single file, a directory tree, or an exact
+  filename across multiple roots.
+- Add native package discovery and typed selection of subclasses, objects,
+  and named members from Python modules.

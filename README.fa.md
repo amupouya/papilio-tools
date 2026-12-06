@@ -18,3 +18,4 @@ python -I -c 'from importlib.metadata import version; import papilio_tools; prin
 خروجی `0.1.0.dev1` است.
 
 برای اجرای توابع سینک در thread pool یا process pool از کد async، [راهنمای asyncio](docs/asyncio.md) را ببینید.
+[راهنمای Discovery](docs/discovery.md) انتخاب فایل‌ها از چند مسیر را توضیح می‌دهد.
