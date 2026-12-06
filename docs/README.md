@@ -8,5 +8,8 @@ Papilio Tools is the general-purpose library in the Papilio family. Web
 integration belongs to Papilio API, relational data access belongs to Papilio
 DB, and brokers and background jobs belong to Papilio Tasks.
 
+Use [asyncio worker helpers](asyncio.md) to run synchronous work in a thread
+or process pool from async code.
+
 See the [changelog](../CHANGELOG.md) for available capabilities and the
 [contributor guide](../CONTRIBUTING.md) for testing installed distributions.

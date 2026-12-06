@@ -9,10 +9,23 @@ from importlib.resources import files
 from sys import modules, stdlib_module_names
 
 before = set(modules)
-import papilio_tools
+from papilio_tools.asyncio import process, thread
 
+assert callable(thread.run)
+assert callable(process.run)
 loaded = {name.split('.')[0] for name in set(modules) - before}
-assert loaded <= stdlib_module_names | {'papilio_tools'}, sorted(loaded)
+# multiprocessing registers an alias for the interpreter's main module.
+assert loaded <= stdlib_module_names | {'papilio_tools', '__mp_main__'}, sorted(loaded)
+from asyncio import run as run_async
+from importlib.util import find_spec
+
+if find_spec('anyio') is None:
+    try:
+        run_async(process.isolated(int, '1'))
+    except ModuleNotFoundError as error:
+        assert 'papilio-tools[process]' in str(error)
+    else:
+        raise AssertionError('The extra should be required for isolated workers')
 assert files('papilio_tools').joinpath('py.typed').is_file()
 package = distribution('papilio-tools')
 assert all('; extra ==' in requirement for requirement in package.requires or ())

@@ -18,3 +18,6 @@ python -I -c 'from importlib.metadata import version; import papilio_tools; prin
 ```
 
 This prints `0.1.0.dev1`.
+
+See [asyncio workers](docs/asyncio.md) for running synchronous functions in
+thread and process pools from async code.
