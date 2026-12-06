@@ -1,0 +1,12 @@
+# Papilio Tools documentation
+
+Use the [development quickstart](../README.md#development-preview) to install
+and check the typed package. It runs on Python 3.11 through 3.14 and its base
+import uses the standard library.
+
+Papilio Tools is the general-purpose library in the Papilio family. Web
+integration belongs to Papilio API, relational data access belongs to Papilio
+DB, and brokers and background jobs belong to Papilio Tasks.
+
+See the [changelog](../CHANGELOG.md) for available capabilities and the
+[contributor guide](../CONTRIBUTING.md) for testing installed distributions.
