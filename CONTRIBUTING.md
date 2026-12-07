@@ -7,7 +7,7 @@ contributor environment from the repository root.
 python -m venv .venv
 . .venv/bin/activate
 python -m pip install --upgrade 'pip>=25.1'
-python -m pip install --group dev -e '.[excel-dishka,process,settings-yaml]'
+python -m pip install --group dev -e '.[cache-dishka,cache-layered,cache-redis-json,excel-dishka,process,settings-yaml]'
 python -m ruff check .
 python -m ruff format --check .
 python -m pyright --pythonpath "$(command -v python)"
@@ -17,6 +17,7 @@ python -m pytest
 Start a capability change with a caller example, the native behavior it uses,
 and the outputs and failures to verify. Keep optional backends independently
 installable and verify their resource behavior against disposable services.
+Use local `redis-server` and `redis-cli` binaries for live Redis Cluster tests.
 
 Build both distributions before delivery.
 

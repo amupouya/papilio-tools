@@ -15,3 +15,13 @@
   standard-library INI parsing, and optional YAML support.
 - Add typed Excel imports, streamed exports, template filling, and an optional
   Dishka provider.
+- Add a typed, bounded memory cache and synchronous and asynchronous
+  function memoization.
+- Add an independently installable async Redis cache with namespaced binary
+  values, per-key TTL, and atomic conditional insertion.
+- Add batch reads, writes, and deletes to the memory and Redis caches.
+- Add explicit-key loading, single and batch cache decorators, and local
+  invalidation for application-owned subscribers.
+- Add optional typed Redis JSON serialization with orjson and application-scoped
+  cache binding with Dishka.
+- Add Redis Cluster support and an optional layered Memory and Redis cache.

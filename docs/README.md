@@ -17,5 +17,8 @@ Use [Settings](settings.md) to load and validate application configuration.
 
 Use [Excel](excel.md) for typed workbook imports, exports, and templates.
 
+Use [Cache](cache.md) to choose between local memory, function memoization,
+and Redis entries shared across workers.
+
 See the [changelog](../CHANGELOG.md) for available capabilities and the
 [contributor guide](../CONTRIBUTING.md) for testing installed distributions.
