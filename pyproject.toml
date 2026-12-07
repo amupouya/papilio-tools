@@ -30,9 +30,17 @@ excel = ["openpyxl>=3.1.5,<4", "pydantic>=2.11,<3", "XlsxWriter>=3.2,<4"]
 excel-dishka = ["papilio-tools[excel]", "dishka>=1.8,<2"]
 locale = ["Babel>=2.19,<3", "tzdata>=2025.1"]
 locale-all = [
-    "papilio-tools[locale,locale-ar,locale-de,locale-en,locale-es,locale-fa,locale-fr,locale-hi,locale-ja,locale-pt,locale-ru,locale-tr,locale-zh]",
+    "papilio-tools[locale,locale-ar,locale-calendars,locale-dates,locale-de,locale-en,locale-es,locale-fa,locale-fr,locale-hi,locale-ja,locale-pt,locale-ru,locale-tr,locale-zh]",
 ]
 locale-ar = ["PyArabic>=0.6.15,<0.7"]
+locale-calendar-chinese = ["lunardate>=0.3.1,<0.4"]
+locale-calendar-civil = ["convertdate>=2.5.1,<3"]
+locale-calendar-hijri = ["hijridate>=2.6,<3"]
+locale-calendar-japanese = ["japanera>=2.1.3,<3"]
+locale-calendars = [
+    "papilio-tools[locale-fa,locale-calendar-chinese,locale-calendar-civil,locale-calendar-hijri,locale-calendar-japanese]",
+]
+locale-dates = ["dateparser>=1.5.1,<2", "python-dateutil>=2.9,<5", "tzdata>=2025.1"]
 locale-de = ["num2words>=0.5.14,<0.6"]
 locale-en = ["inflect>=7.6,<8"]
 locale-es = ["num2words>=0.5.14,<0.6"]
