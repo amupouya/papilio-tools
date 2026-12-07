@@ -25,3 +25,7 @@
 - Add optional typed Redis JSON serialization with orjson and application-scoped
   cache binding with Dishka.
 - Add Redis Cluster support and an optional layered Memory and Redis cache.
+- Add locale-aware formatting, gettext catalogs, and independently installable
+  tools for twelve languages.
+- Add ISO and localized date parsing, date ranges, timezone validation,
+  Jalali timestamps, and optional calendar conversions.

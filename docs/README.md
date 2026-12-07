@@ -20,5 +20,8 @@ Use [Excel](excel.md) for typed workbook imports, exports, and templates.
 Use [Cache](cache.md) to choose between local memory, function memoization,
 and Redis entries shared across workers.
 
+Use [Locale](locale.md) for localized formatting, translations, and
+language-specific tools.
+
 See the [changelog](../CHANGELOG.md) for available capabilities and the
 [contributor guide](../CONTRIBUTING.md) for testing installed distributions.
