@@ -21,6 +21,8 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
+cache-dishka = ["dishka>=1.8,<2"]
+cache-layered = ["papilio-tools[cache-memory,cache-redis]"]
 cache-memory = ["async-lru>=2.4,<3", "cachetools>=8,<9"]
 cache-redis = ["redis>=8.2,<9"]
 cache-redis-json = ["papilio-tools[cache-redis]", "orjson>=3.11,<4", "pydantic>=2.11,<3"]

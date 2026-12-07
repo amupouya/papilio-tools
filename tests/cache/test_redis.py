@@ -1,4 +1,4 @@
-from asyncio import gather, run, sleep, timeout
+from asyncio import Event, create_task, gather, run, sleep, timeout
 from collections.abc import Callable, Iterator, Sequence
 from datetime import timedelta
 from os import environ
@@ -271,5 +271,150 @@ def test_live_redis_json_codec(redis_client: Callable[[], Redis]) -> None:
             await raw.set("price", b'{"amount":false}')
             with pytest.raises(ValidationError):
                 await prices.get("price")
+
+    run(use_cache())
+
+
+def test_layered_cache_reads_and_invalidates_local_copies(
+    redis_client: Callable[[], Redis], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    pytest.importorskip("cachetools")
+    pytest.importorskip("async_lru")
+    from papilio_tools.cache.invalidation import Invalidation
+    from papilio_tools.cache.layered import LayeredCache
+
+    async def use_cache() -> None:
+        namespace = uuid4().hex
+        async with redis_client() as left, redis_client() as right:
+            shared = RedisCache(left, namespace=namespace)
+            peer = RedisCache(right, namespace=namespace)
+            first = LayeredCache(shared, max_entries=16, local_ttl=timedelta(minutes=1))
+            second = LayeredCache(peer, max_entries=16, local_ttl=timedelta(minutes=1))
+            listener = second.invalidator(namespace=namespace)
+            listener.connected()
+
+            await first.set_many({"first": b"", "second": b"two"})
+            calls: list[tuple[str, ...]] = []
+            get_many = peer.get_many
+
+            async def count_batch(keys: Sequence[str]) -> list[bytes | Missing]:
+                calls.append(tuple(keys))
+                return await get_many(keys)
+
+            monkeypatch.setattr(peer, "get_many", count_batch)
+            assert assert_type(await second.get("first"), bytes | Missing) == b""
+            assert await second.get_many(
+                ["second", "first", "unknown", "second"], default=None
+            ) == [b"two", b"", None, b"two"]
+            assert await second.get_many(["first", "second"]) == [b"", b"two"]
+            assert calls == [("second", "unknown")]
+
+            await first.set("first", b"new")
+            assert await second.get("first") == b""
+            assert listener.apply(Invalidation(namespace, ("first",))) == 1
+            assert await second.get("first") == b"new"
+
+            started, release = Event(), Event()
+            get = peer.get
+
+            async def pause_read(key: str) -> bytes | Missing:
+                value = await get(key)
+                started.set()
+                await release.wait()
+                return value
+
+            await first.set("race", b"old")
+            monkeypatch.setattr(peer, "get", pause_read)
+            pending = create_task(second.get("race"))
+            await started.wait()
+            await first.set("race", b"fresh")
+            assert listener.apply(Invalidation(namespace, ("race",))) == 0
+            release.set()
+            assert await pending == b"old"
+            assert await second.get("race") == b"fresh"
+
+            listener.disconnected()
+            assert await second.get("race") == b"fresh"
+            await first.set("race", b"changed")
+            assert await second.get("race") == b"changed"
+            listener.connected()
+            assert await second.delete_many(["race", "race"]) == 1
+            assert await second.get("race") is MISSING
+
+    run(use_cache())
+
+
+def test_layered_cache_discards_local_copies_after_write_errors(
+    redis_client: Callable[[], Redis], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    pytest.importorskip("cachetools")
+    pytest.importorskip("async_lru")
+    from papilio_tools.cache.layered import LayeredCache
+
+    async def use_cache() -> None:
+        async with redis_client() as client:
+            shared = RedisCache(client, namespace=uuid4().hex)
+            cache = LayeredCache(shared, max_entries=16, local_ttl=timedelta(minutes=1))
+            await cache.set("key", b"old")
+            assert await cache.get("key") == b"old"
+            set_many = shared.set_many
+
+            async def partial_write(values: dict[str, bytes], *, ttl: object) -> None:
+                await set_many({"key": values["key"]})
+                raise ConnectionError("lost reply")
+
+            monkeypatch.setattr(shared, "set_many", partial_write)
+            with pytest.raises(ConnectionError, match="lost reply"):
+                await cache.set_many({"key": b"new", "other": b"new"})
+            assert await cache.get("key") == b"new"
+            assert await cache.get("other") is MISSING
+
+    run(use_cache())
+
+
+def test_layered_cache_reuses_typed_decorators_and_expires_local_copies(
+    redis_client: Callable[[], Redis],
+) -> None:
+    pytest.importorskip("cachetools")
+    pytest.importorskip("async_lru")
+    from papilio_tools.cache.layered import LayeredCache
+
+    class PriceCodec:
+        def encode(self, value: int, /) -> bytes:
+            return str(value).encode()
+
+        def decode(self, value: bytes, /) -> int:
+            return int(value)
+
+    def key(item_id: int) -> str:
+        return str(item_id)
+
+    async def use_cache() -> None:
+        async with redis_client() as client:
+            raw = RedisCache(client, namespace=uuid4().hex)
+            shared = raw.with_codec(PriceCodec())
+            prices = LayeredCache(
+                shared, max_entries=16, local_ttl=timedelta(seconds=1)
+            )
+            assert_type(prices, LayeredCache[int])
+
+            @prices.cached(key=key)
+            async def get_price(item_id: int) -> int:
+                return item_id * 10
+
+            @prices.cache_many(key=key)
+            async def get_prices(item_ids: Sequence[int], /) -> dict[int, int]:
+                assert list(item_ids) == [2]
+                return {item_id: item_id * 10 for item_id in item_ids}
+
+            assert await get_price(1) == 10
+            assert await get_prices([1, 2, 2]) == {1: 10, 2: 20}
+            assert await prices.add_many({"1": 999, "3": 30}) == 1
+            assert not await prices.add("3", 999)
+            assert await prices.get_many(["1", "3"], default=None) == [10, 30]
+            await shared.set("1", 15)
+            async with timeout(3):
+                while await prices.get("1") != 15:
+                    await sleep(0.01)
 
     run(use_cache())
