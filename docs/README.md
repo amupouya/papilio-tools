@@ -15,5 +15,7 @@ Use [Discovery](discovery.md) to select files from one or more roots.
 
 Use [Settings](settings.md) to load and validate application configuration.
 
+Use [Excel](excel.md) for typed workbook imports, exports, and templates.
+
 See the [changelog](../CHANGELOG.md) for available capabilities and the
 [contributor guide](../CONTRIBUTING.md) for testing installed distributions.

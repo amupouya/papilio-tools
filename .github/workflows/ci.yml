@@ -29,7 +29,7 @@ jobs:
       - name: Check style and types
         run: |
           python -m pip install --upgrade 'pip>=25.1'
-          python -m pip install --group dev '.[process,settings-yaml]'
+          python -m pip install --group dev '.[excel-dishka,process,settings-yaml]'
           python -m ruff check .
           python -m ruff format --check .
           python -m pyright --pythonpath "$(command -v python)"
@@ -87,3 +87,13 @@ jobs:
           python -m pip install "${wheels[0]}[settings-yaml]"
           python -m pip check
           python -I -m pytest --import-mode=importlib "$GITHUB_WORKSPACE/tests/settings"
+      - name: Verify the optional Excel integration
+        working-directory: ${{ runner.temp }}
+        run: |
+          wheels=(dist/*.whl)
+          python -m pip install "${wheels[0]}[excel]"
+          python -m pip check
+          python -I -m pytest --import-mode=importlib "$GITHUB_WORKSPACE/tests/excel"
+          python -m pip install "${wheels[0]}[excel-dishka]"
+          python -m pip check
+          python -I -m pytest --import-mode=importlib "$GITHUB_WORKSPACE/tests/excel"

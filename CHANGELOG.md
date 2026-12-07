@@ -13,3 +13,5 @@
   and named members from Python modules.
 - Add typed application settings with native Pydantic Settings sources,
   standard-library INI parsing, and optional YAML support.
+- Add typed Excel imports, streamed exports, template filling, and an optional
+  Dishka provider.

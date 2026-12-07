@@ -7,7 +7,7 @@ contributor environment from the repository root.
 python -m venv .venv
 . .venv/bin/activate
 python -m pip install --upgrade 'pip>=25.1'
-python -m pip install --group dev -e '.[process,settings-yaml]'
+python -m pip install --group dev -e '.[excel-dishka,process,settings-yaml]'
 python -m ruff check .
 python -m ruff format --check .
 python -m pyright --pythonpath "$(command -v python)"
