@@ -45,19 +45,43 @@ def find_named(*roots: str | Path, filename: str, recursive: bool = True) -> lis
     if Path(filename).name != filename or filename in {"", ".."}:
         raise ValueError(f"Expected a filename: {filename!r}")
 
-    matches: dict[Path, Path] = {}
+    files: list[Path] = []
     for root in roots:
         entries = _entries(root, recursive=recursive)
-        files = sorted(
-            entry for entry in entries if entry.name == filename and entry.is_file()
+        files.extend(
+            sorted(
+                entry for entry in entries if entry.name == filename and entry.is_file()
+            )
         )
-        for file in files:
-            matches.setdefault(file.resolve(), file)
+    return merge_paths(*files)
+
+
+def find_relative(*roots: str | Path, path: str | Path) -> list[Path]:
+    """Find one relative file under each root, in root order."""
+    relative = Path(path)
+    if not relative.parts or relative.anchor or ".." in relative.parts:
+        raise ValueError(f"Expected a relative file path: {path!r}")
+
+    candidates = (_directory(root) / relative for root in roots)
+    return merge_paths(*(file for file in candidates if file.is_file()))
+
+
+def merge_paths(*paths: Path) -> list[Path]:
+    """Combine paths in order, preserving the first spelling of each target."""
+    matches: dict[Path, Path] = {}
+    for path in paths:
+        absolute = path.absolute()
+        matches.setdefault(absolute.resolve(), absolute)
     return list(matches.values())
 
 
 def _entries(path: str | Path, *, recursive: bool) -> Iterator[Path]:
+    root = _directory(path)
+    return root.rglob("*") if recursive else root.iterdir()
+
+
+def _directory(path: str | Path) -> Path:
     root = Path(path).absolute()
     if not S_ISDIR(root.stat().st_mode):
         raise NotADirectoryError(ENOTDIR, "Expected a directory", str(root))
-    return root.rglob("*") if recursive else root.iterdir()
+    return root

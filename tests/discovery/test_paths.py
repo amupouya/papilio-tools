@@ -129,3 +129,35 @@ def test_from_path_accepts_python_packages_and_modules(
     ]
     providers = discovery.load_module(f"{name}.providers")
     assert discovery.from_path(providers) == [providers.__name__]
+
+
+def test_find_relative_and_merge_preserve_selection_order(tmp_path: Path) -> None:
+    billing = tmp_path / "billing"
+    accounts = tmp_path / "accounts"
+    plugin = tmp_path / "plugin"
+    for root in (billing, accounts, plugin):
+        (root / "domain").mkdir(parents=True)
+    (accounts / "models.py").touch()
+    (accounts / "domain" / "models.py").mkdir()
+    first = billing / "domain" / "models.py"
+    first.touch()
+    second = plugin / "domain" / "models.py"
+    second.touch()
+    settings = tmp_path / "app.toml"
+    settings.touch()
+
+    matches = discovery.find_relative(
+        plugin, accounts, billing, plugin, path="domain/models.py"
+    )
+    assert assert_type(matches, list[Path]) == [second, first]
+    assert discovery.merge_paths(settings, *matches, settings, first) == [
+        settings,
+        second,
+        first,
+    ]
+    with pytest.raises(ValueError, match="relative file path"):
+        discovery.find_relative(billing, path="../outside.py")
+    with pytest.raises(ValueError, match="relative file path"):
+        discovery.find_relative(billing, path=first)
+    with pytest.raises(FileNotFoundError):
+        discovery.find_relative(tmp_path / "missing", path="domain/models.py")

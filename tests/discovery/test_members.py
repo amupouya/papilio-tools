@@ -75,3 +75,33 @@ def test_dotted_module_loading_preserves_package_imports(
     provider = discovery.get(module, "Provider", kind=type)
     assert discovery.classes(module, base) == [provider]
     assert discovery.load_module(module.__name__) is module
+
+
+def test_load_modules_composes_names_and_keeps_native_import_errors(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import json
+    from types import ModuleType
+
+    prefix = "papilio_discovery_composition"
+    package = tmp_path / prefix
+    package.mkdir()
+    (package / "__init__.py").touch()
+    (package / "handlers.py").touch()
+    (package / "broken.py").write_text(
+        "import papilio_discovery_missing_dependency\n", encoding="utf-8"
+    )
+    monkeypatch.syspath_prepend(str(tmp_path))
+
+    names = discovery.from_path(discovery.load_module(prefix))
+    selected = [name for name in names if not name.endswith(".broken")]
+    modules = discovery.load_modules("json", *selected, prefix, "json")
+
+    assert assert_type(modules, list[ModuleType]) == [
+        json,
+        discovery.load_module(prefix),
+        discovery.load_module(f"{prefix}.handlers"),
+    ]
+    with pytest.raises(ModuleNotFoundError) as error:
+        discovery.load_modules(prefix, f"{prefix}.broken")
+    assert error.value.name == "papilio_discovery_missing_dependency"

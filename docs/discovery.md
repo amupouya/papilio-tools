@@ -54,3 +54,26 @@ subpackages. A plain module returns its own name.
 public instances of the supplied type. Both keep one result per object
 identity and visit public names in alphabetical order. `get` selects a
 declared name and optionally validates its type.
+
+## Combine selections
+
+Use `find_relative` when each feature root has a known layout. Missing
+candidate files are skipped. The roots themselves must exist. Use
+`merge_paths` to combine the results of several file selectors.
+
+```python
+models = discovery.find_relative(
+    "features/billing", "features/accounts", path="domain/models.py"
+)
+db_files = discovery.find_named("plugins", filename="db.py")
+files = discovery.merge_paths(*models, *db_files)
+```
+
+File selections preserve input order and keep the first spelling of each
+resolved path. For Python imports, pass dotted names to `load_modules`.
+It imports each name once in input order and propagates native import errors.
+
+```python
+plugins = discovery.load_module("app.plugins")
+modules = discovery.load_modules("app.providers", *discovery.from_path(plugins))
+```
