@@ -90,6 +90,7 @@ only-include = [
     "LICENSE",
     "README.fa.md",
     "README.md",
+    "assets",
     "docs",
     "papilio_tools",
     "pyproject.toml",
