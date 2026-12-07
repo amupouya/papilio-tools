@@ -29,3 +29,5 @@
   tools for twelve languages.
 - Add ISO and localized date parsing, date ranges, timezone validation,
   Jalali timestamps, and optional calendar conversions.
+- Add typed CSV, TSV, and streaming JSON Lines file tools.
+- Add optional Dishka providers for delimited files, JSON Lines, and settings.

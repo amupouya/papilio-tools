@@ -29,7 +29,7 @@ jobs:
       - name: Check style and types
         run: |
           python -m pip install --upgrade 'pip>=25.1'
-          python -m pip install --group dev '.[cache-dishka,cache-layered,cache-redis-json,excel-dishka,locale-all,process,settings-yaml]'
+          python -m pip install --group dev '.[cache-dishka,cache-layered,cache-redis-json,delimited-dishka,excel-dishka,jsonl-dishka,locale-all,process,settings-dishka,settings-yaml]'
           python -m ruff check .
           python -m ruff format --check .
           python -m pyright --pythonpath "$(command -v python)"
@@ -94,7 +94,7 @@ jobs:
           python -m pip install "${wheels[0]}[settings]"
           python -m pip check
           python -I -m pytest --import-mode=importlib "$GITHUB_WORKSPACE/tests/settings"
-          python -m pip install "${wheels[0]}[settings-yaml]"
+          python -m pip install "${wheels[0]}[settings-yaml,settings-dishka]"
           python -m pip check
           python -I -m pytest --import-mode=importlib "$GITHUB_WORKSPACE/tests/settings"
       - name: Verify the optional Excel integration
@@ -145,3 +145,11 @@ jobs:
           python -m pip install "${wheels[0]}[locale-all]"
           python -m pip check
           python -I -m pytest --import-mode=importlib "$GITHUB_WORKSPACE/tests/locale"
+      - name: Verify the optional delimited files and JSON Lines integrations
+        working-directory: ${{ runner.temp }}
+        run: |
+          wheels=(dist/*.whl)
+          python -m pip install "${wheels[0]}[delimited-dishka,jsonl-dishka]"
+          python -m pip check
+          python -I -m pytest --import-mode=importlib \
+            "$GITHUB_WORKSPACE/tests/delimited" "$GITHUB_WORKSPACE/tests/jsonl"

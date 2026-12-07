@@ -7,7 +7,7 @@ contributor environment from the repository root.
 python -m venv .venv
 . .venv/bin/activate
 python -m pip install --upgrade 'pip>=25.1'
-python -m pip install --group dev -e '.[cache-dishka,cache-layered,cache-redis-json,excel-dishka,locale-all,process,settings-yaml]'
+python -m pip install --group dev -e '.[cache-dishka,cache-layered,cache-redis-json,delimited-dishka,excel-dishka,jsonl-dishka,locale-all,process,settings-dishka,settings-yaml]'
 python -m ruff check .
 python -m ruff format --check .
 python -m pyright --pythonpath "$(command -v python)"

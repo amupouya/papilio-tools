@@ -70,3 +70,21 @@ Relative configuration paths are relative to the process's current working
 directory. Use absolute paths when an application has a different config
 directory. Missing files are skipped and parser errors from existing files
 reach the caller.
+
+## Dishka
+
+Install `papilio-tools[settings-dishka]` and register a validated instance
+with `SettingsProvider`. Services declare the concrete settings type.
+
+```python
+from dishka import make_container
+
+from papilio_tools.settings.dishka import SettingsProvider
+
+settings = AppSettings()
+container = make_container(SettingsProvider(settings))
+try:
+    assert container.get(AppSettings) is settings
+finally:
+    container.close()
+```

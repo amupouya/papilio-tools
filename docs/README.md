@@ -17,6 +17,12 @@ Use [Settings](settings.md) to load and validate application configuration.
 
 Use [Excel](excel.md) for typed workbook imports, exports, and templates.
 
+Use [CSV and TSV](delimited.md) for typed delimited files.
+
+Use [JSON Lines](jsonl.md) to stream typed records.
+
+Use [Dishka](dishka.md) to register toolbox services and application-owned objects.
+
 Use [Cache](cache.md) to choose between local memory, function memoization,
 and Redis entries shared across workers.
 
