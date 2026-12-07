@@ -91,7 +91,7 @@ def test_load_modules_composes_names_and_keeps_native_import_errors(
     (package / "broken.py").write_text(
         "import papilio_discovery_missing_dependency\n", encoding="utf-8"
     )
-    monkeypatch.syspath_prepend(str(tmp_path))
+    monkeypatch.setattr(sys, "path", [str(tmp_path), *sys.path])
 
     names = discovery.from_path(discovery.load_module(prefix))
     selected = [name for name in names if not name.endswith(".broken")]

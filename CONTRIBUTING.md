@@ -29,3 +29,22 @@ python -m twine check --strict dist/*
 CI builds the wheel from the source distribution and installs it outside the
 checkout on Python 3.11, 3.12, 3.13, and 3.14. Update the version in the manifest,
 both READMEs, and the changelog together when preparing an approved release.
+
+## Publishing
+
+The release workflow uses the GitHub `pypi` environment and a PyPI Trusted
+Publisher for `amupouya/papilio-tools`, workflow `ci.yml`. The first
+publication uses a pending publisher in the maintainer's PyPI account.
+[PyPI Trusted Publishing](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/)
+
+Push the release commit and verify CI on `main`. Create the matching
+`vMAJOR.MINOR.PATCH` tag and verify its CI run. Then dispatch the same
+workflow on that tag with publishing enabled.
+
+```sh
+gh workflow run ci.yml --ref v0.1.0 -f publish=true
+```
+
+The workflow checks the changelog notes in the source distribution, tests
+the built wheel, and uploads the verified files to PyPI. It then uses
+those same files and notes for the GitHub release.

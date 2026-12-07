@@ -2,21 +2,23 @@
 
 جعبه‌ابزار تایپ‌دار و مستقل از فریم‌ورک برای کتابخانه‌ها، workerها، ابزارهای خط فرمان و برنامه‌های ماژولار پایتون.
 
-[English](README.md) · [مستندات](docs/README.md) · [مشارکت](CONTRIBUTING.md) · [مجوز](LICENSE)
+[English](README.md) · [مستندات](docs/README.md) · [انتشارها](https://github.com/amupouya/papilio-tools/releases) · [مشارکت](CONTRIBUTING.md) · [مجوز](LICENSE)
 
-## نسخهٔ توسعه
+## نصب
 
-نسخهٔ فعلی `0.1.0.dev1` است. این نسخه زیرساخت پکیج تایپ‌دار را برای Python 3.11 تا 3.14 فراهم می‌کند. ایمپورت پایه فقط از کتابخانهٔ استاندارد استفاده می‌کند.
-
-از داخل checkout، پکیج را در یک محیط مجازی نصب کنید.
+نسخهٔ 0.1.0 از Python 3.11 تا 3.14 پشتیبانی می‌کند. ایمپورت پایه فقط از کتابخانهٔ استاندارد استفاده می‌کند. افزونه‌های موردنیازتان را جداگانه نصب کنید.
 
 ```sh
-python -m pip install .
-python -I -c 'from importlib.metadata import version; import papilio_tools; print(version("papilio-tools"))'
+python -m pip install papilio-tools
+python -m pip install 'papilio-tools[settings,delimited,jsonl]'
 ```
 
-خروجی `0.1.0.dev1` است.
-
-برای اجرای توابع سینک در thread pool یا process pool از کد async، [راهنمای asyncio](docs/asyncio.md) را ببینید.
-[راهنمای Discovery](docs/discovery.md) انتخاب فایل‌ها از چند مسیر را توضیح می‌دهد.
-[راهنمای Settings](docs/settings.md) روش خواندن و اعتبارسنجی تنظیمات را نشان می‌دهد.
+| کاربرد | راهنما |
+| --- | --- |
+| کشف فایل، ماژول و اعضای تایپ‌دار | [Discovery](docs/discovery.md) |
+| خواندن یک فایل تنظیمات با اعتبارسنجی و override از محیط | [Settings](docs/settings.md) |
+| خواندن و نوشتن فایل‌های تایپ‌دار | [Excel](docs/excel.md) · [CSV و TSV](docs/delimited.md) · [JSON Lines](docs/jsonl.md) |
+| کش حافظه، Redis و کش لایه‌ای | [Cache](docs/cache.md) |
+| قالب‌بندی محلی، تاریخ و تقویم | [Locale](docs/locale.md) · [تاریخ‌ها](docs/dates.md) |
+| اجرای کد سینک خارج از event loop | [Asyncio workers](docs/asyncio.md) |
+| تزریق ابزارها و منابع برنامه | [Dishka](docs/dishka.md) |

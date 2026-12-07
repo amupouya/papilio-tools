@@ -1,6 +1,6 @@
 # Papilio Tools documentation
 
-Use the [development quickstart](../README.md#development-preview) to install
+Use the [installation guide](../README.md#installation) to install
 and check the typed package. It runs on Python 3.11 through 3.14 and its base
 import uses the standard library.
 

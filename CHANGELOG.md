@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0.dev1
+## 0.1.0
 
 - Add the independently installable `papilio-tools` distribution and typed
   `papilio_tools` package for Python 3.11 through 3.14.
