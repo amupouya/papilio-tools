@@ -31,3 +31,6 @@
   Jalali timestamps, and optional calendar conversions.
 - Add typed CSV, TSV, and streaming JSON Lines file tools.
 - Add optional Dishka providers for delimited files, JSON Lines, and settings.
+- Add ordered composition of discovery paths and Python modules and
+  selection of files relative to feature roots.
+- Document settings refresh through native, validated snapshots.

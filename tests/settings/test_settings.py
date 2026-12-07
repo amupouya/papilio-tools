@@ -147,3 +147,30 @@ def test_dotenv_file_reads_nested_settings(tmp_path: Path) -> None:
         database: Database = Field(default=...)
 
     assert AppSettings().database.pool.size == 10
+
+
+def test_refresh_validates_a_new_snapshot_before_replacing_the_old_one(
+    tmp_path: Path,
+) -> None:
+    pytest.importorskip("pydantic_settings")
+    from pydantic import ValidationError
+
+    from papilio_tools.settings import Settings, SettingsConfigDict
+
+    file = tmp_path / "app.toml"
+    file.write_text("workers = 2\n", encoding="utf-8")
+
+    class AppSettings(Settings):
+        model_config = SettingsConfigDict(config_file=file)
+        workers: int = 1
+
+    settings = AppSettings()
+    file.write_text('workers = "invalid"\n', encoding="utf-8")
+    with pytest.raises(ValidationError):
+        settings = AppSettings()
+    assert settings.workers == 2
+
+    file.write_text("workers = 4\n", encoding="utf-8")
+    refreshed = AppSettings()
+    assert refreshed.workers == 4
+    assert settings.workers == 2

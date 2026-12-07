@@ -71,6 +71,26 @@ directory. Use absolute paths when an application has a different config
 directory. Missing files are skipped and parser errors from existing files
 reach the caller.
 
+## Refresh settings
+
+Create a new instance when the application is ready to reread settings.
+Pass the same explicit overrides if they should continue to apply.
+
+```python
+settings = AppSettings()
+
+# After the configuration changes.
+settings = AppSettings()
+```
+
+The previous instance stays available if reading or validation raises.
+Code holding that instance keeps its snapshot. For Dishka, pass the refreshed
+instance to the provider when rebuilding the application container.
+
+Use Pydantic's `settings_customise_sources` hook for application-owned sources,
+including a remote configuration service. The source defines its own failure
+and refresh policy.
+
 ## Dishka
 
 Install `papilio-tools[settings-dishka]` and register a validated instance
