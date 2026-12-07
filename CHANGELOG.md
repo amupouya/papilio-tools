@@ -11,3 +11,5 @@
   filename across multiple roots.
 - Add native package discovery and typed selection of subclasses, objects,
   and named members from Python modules.
+- Add typed application settings with native Pydantic Settings sources,
+  standard-library INI parsing, and optional YAML support.

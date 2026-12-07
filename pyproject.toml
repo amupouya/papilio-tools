@@ -22,6 +22,8 @@ classifiers = [
 
 [project.optional-dependencies]
 process = ["anyio>=4.4,<5"]
+settings = ["pydantic-settings>=2.8,<3"]
+settings-yaml = ["papilio-tools[settings]", "PyYAML>=6,<7"]
 
 [dependency-groups]
 test = ["pytest>=9,<10"]

@@ -21,4 +21,5 @@ This prints `0.1.0.dev1`.
 
 See [asyncio workers](docs/asyncio.md) for running synchronous functions in
 thread and process pools from async code, and [Discovery](docs/discovery.md)
-for selecting files across project roots.
+for selecting files across project roots. See [Settings](docs/settings.md)
+for loading and validating application configuration.

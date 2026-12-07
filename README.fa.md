@@ -19,3 +19,4 @@ python -I -c 'from importlib.metadata import version; import papilio_tools; prin
 
 برای اجرای توابع سینک در thread pool یا process pool از کد async، [راهنمای asyncio](docs/asyncio.md) را ببینید.
 [راهنمای Discovery](docs/discovery.md) انتخاب فایل‌ها از چند مسیر را توضیح می‌دهد.
+[راهنمای Settings](docs/settings.md) روش خواندن و اعتبارسنجی تنظیمات را نشان می‌دهد.
