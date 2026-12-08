@@ -7,7 +7,7 @@
   <p>جعبه‌ابزار تایپ‌دار و مستقل از فریم‌ورک برای کتابخانه‌ها، workerها، ابزارهای خط فرمان و برنامه‌های ماژولار پایتون</p>
   <p>بر پایهٔ کتابخانهٔ استاندارد پایتون، با افزونه‌های اختیاری از جمله <a href="https://docs.pydantic.dev/">Pydantic</a> و <a href="https://dishka.readthedocs.io/">Dishka</a></p>
   <p>
-    <a href="https://github.com/amupouya/papilio-tools/blob/main/CHANGELOG.md#010"><img alt="نسخهٔ مخزن 0.1.0" src="https://img.shields.io/badge/version-0.1.0-C64F2A"></a>
+    <a href="https://github.com/amupouya/papilio-tools/blob/main/CHANGELOG.md#011"><img alt="نسخهٔ مخزن 0.1.1" src="https://img.shields.io/badge/version-0.1.1-C64F2A"></a>
     <a href="https://github.com/amupouya/papilio-tools/actions/workflows/ci.yml"><img alt="وضعیت CI روی main" src="https://github.com/amupouya/papilio-tools/actions/workflows/ci.yml/badge.svg?branch=main&amp;event=push"></a>
     <a href="https://pypi.org/project/papilio-tools/"><img alt="پایتون ۳.۱۱ تا ۳.۱۴" src="https://img.shields.io/badge/Python-3.11%E2%80%933.14-3776AB?logo=python&amp;logoColor=white"></a>
     <a href="https://github.com/amupouya/papilio-tools/blob/main/LICENSE"><img alt="مجوز MIT" src="https://img.shields.io/badge/license-MIT-7C3AED"></a>

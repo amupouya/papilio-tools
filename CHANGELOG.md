@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- Type the XlsxWriter option mapping used by the Excel helper. Its public API and workbook output are unchanged.
+
 ## 0.1.0
 
 - Add the independently installable `papilio-tools` distribution and typed
