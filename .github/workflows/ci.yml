@@ -34,7 +34,7 @@ jobs:
       - name: Check style and types
         run: |
           python -m pip install --upgrade 'pip>=25.1'
-          python -m pip install --group dev '.[cache-dishka,cache-layered,cache-redis-json,delimited-dishka,excel-dishka,jsonl-dishka,locale-all,process,settings-dishka,settings-yaml]'
+          python -m pip install --group dev '.[process,settings-dishka,settings-yaml]'
           python -m ruff check .
           python -m ruff format --check .
           python -m pyright --pythonpath "$(command -v python)"
@@ -62,16 +62,6 @@ jobs:
     needs: package
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    services:
-      redis:
-        image: redis:8.0.2-alpine
-        ports:
-          - 6379/tcp
-        options: >-
-          --health-cmd "redis-cli ping"
-          --health-interval 5s
-          --health-timeout 3s
-          --health-retries 10
     strategy:
       fail-fast: false
       matrix:
@@ -111,62 +101,6 @@ jobs:
           python -m pip install "${wheels[0]}[settings-yaml,settings-dishka]"
           python -m pip check
           python -I -m pytest --import-mode=importlib "$GITHUB_WORKSPACE/tests/settings"
-      - name: Verify the optional Excel integration
-        working-directory: ${{ runner.temp }}
-        run: |
-          wheels=(dist/*.whl)
-          python -m pip install "${wheels[0]}[excel]"
-          python -m pip check
-          python -I -m pytest --import-mode=importlib "$GITHUB_WORKSPACE/tests/excel"
-          python -m pip install "${wheels[0]}[excel-dishka]"
-          python -m pip check
-          python -I -m pytest --import-mode=importlib "$GITHUB_WORKSPACE/tests/excel"
-      - name: Install Redis binaries for live cluster tests
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y redis-server redis-tools
-      - name: Verify the optional caches against Redis and Redis Cluster
-        working-directory: ${{ runner.temp }}
-        env:
-          PAPILIO_TEST_REDIS_PORT: ${{ job.services.redis.ports['6379'] }}
-        run: |
-          wheels=(dist/*.whl)
-          python -m pip install "${wheels[0]}[cache-redis]"
-          python -m pip check
-          python -I -m pytest --import-mode=importlib \
-            "$GITHUB_WORKSPACE/tests/cache/test_redis.py" \
-            "$GITHUB_WORKSPACE/tests/cache/test_cluster.py"
-          python -m pip install "${wheels[0]}[cache-layered,cache-redis-json]"
-          python -m pip check
-          python -I -m pytest --import-mode=importlib "$GITHUB_WORKSPACE/tests/cache/test_redis.py"
-      - name: Verify the optional memory cache
-        working-directory: ${{ runner.temp }}
-        run: |
-          wheels=(dist/*.whl)
-          python -m pip install "${wheels[0]}[cache-memory]"
-          python -m pip check
-          python -I -m pytest --import-mode=importlib \
-            "$GITHUB_WORKSPACE/tests/cache/test_memory.py" \
-            "$GITHUB_WORKSPACE/tests/cache/test_memoize.py" \
-            "$GITHUB_WORKSPACE/tests/cache/test_decorators.py"
-          python -m pip install "${wheels[0]}[cache-dishka]"
-          python -m pip check
-          python -I -m pytest --import-mode=importlib "$GITHUB_WORKSPACE/tests/cache/test_provider.py"
-      - name: Verify the optional locale integrations
-        working-directory: ${{ runner.temp }}
-        run: |
-          wheels=(dist/*.whl)
-          python -m pip install "${wheels[0]}[locale-all]"
-          python -m pip check
-          python -I -m pytest --import-mode=importlib "$GITHUB_WORKSPACE/tests/locale"
-      - name: Verify the optional delimited files and JSON Lines integrations
-        working-directory: ${{ runner.temp }}
-        run: |
-          wheels=(dist/*.whl)
-          python -m pip install "${wheels[0]}[delimited-dishka,jsonl-dishka]"
-          python -m pip check
-          python -I -m pytest --import-mode=importlib \
-            "$GITHUB_WORKSPACE/tests/delimited" "$GITHUB_WORKSPACE/tests/jsonl"
 
   publish-package:
     name: Publish to PyPI

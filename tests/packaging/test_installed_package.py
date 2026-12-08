@@ -31,8 +31,13 @@ if find_spec('anyio') is None:
     else:
         raise AssertionError('The extra should be required for isolated workers')
 assert files('papilio_tools').joinpath('py.typed').is_file()
+for moved in ('cache', 'locale', 'excel', 'delimited', 'jsonl'):
+    assert find_spec(f'papilio_tools.{moved}') is None
 package = distribution('papilio-tools')
 assert all('; extra ==' in requirement for requirement in package.requires or ())
+assert set(package.metadata.get_all('Provides-Extra', ())) == {
+    'process', 'settings', 'settings-dishka', 'settings-yaml',
+}
 assert package.metadata['License-Expression'] == 'MIT'
 """
     run([executable, "-I", "-c", script], check=True)

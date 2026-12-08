@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Keep asyncio workers, discovery, and settings in Papilio Tools. Remove the
+  cache, locale, and tabular modules and their installation extras now that
+  their standalone packages are available. See the [migration guide](docs/migration.md).
+
 ## 0.1.1
 
 - Type the XlsxWriter option mapping used by the Excel helper. Its public API and workbook output are unchanged.

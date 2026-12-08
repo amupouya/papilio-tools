@@ -20,59 +20,48 @@
   </p>
 </div>
 
-افزونه‌ای را نصب کنید که برنامه‌تان استفاده می‌کند. خواندن فایل، تنظیمات، قالب‌بندی محلی و کش را می‌توانید مستقل نصب کنید.
+Papilio Tools جعبه‌ابزار عمومی خانوادهٔ Papilio است. ابزارهایش را می‌شود
+مستقل در کتابخانه‌ها، workerها، ابزارهای خط فرمان و پروژه‌های ماژولار استفاده کرد.
 
 ## قابلیت‌های اصلی
 
 | ابزار | کاربرد |
 | --- | --- |
-| [**Discovery**][discovery] | فایل‌ها و پکیج‌های چند feature را پیدا کنید و اعضای تایپ‌دار را در startup بار بگیرید. |
+| [**Discovery**][discovery] | فایل‌ها و پکیج‌های چند ماژول را پیدا کنید و اعضای تایپ‌دار را در startup بار بگیرید. |
 | [**Settings**][settings] | یک فایل تنظیمات را بخوانید، مقادیر محیط و سازنده را روی آن اعمال کنید و خروجی را اعتبارسنجی کنید. |
-| [**Excel**][excel] | شیت‌های تایپ‌دار را بخوانید و بنویسید و قالب‌های اکسل را پر کنید. |
-| [**CSV و TSV**][delimited] · [**JSON Lines**][jsonl] | فایل‌های تایپ‌دار را از کد sync و async بخوانید و بنویسید. |
-| [**Cache**][cache] | نتیجهٔ توابع را کش کنید و از کش حافظه، Redis یا کش لایه‌ای استفاده کنید. |
-| [**Locale و تاریخ**][locale] · [**تقویم‌ها**][dates] | مقادیر محلی را قالب‌بندی کنید و با تقویم شمسی و سایر تقویم‌ها کار کنید. |
 | [**Asyncio workers**][asyncio] | کد sync را از مسیر async در thread pool یا process pool اجرا کنید. |
-| [**Dishka**][dishka] | ابزارهای فایل، تنظیمات و کش‌ها را در scope برنامه ثبت کنید. |
+| [**Dishka**][dishka] | یک نمونهٔ اعتبارسنجی‌شده از تنظیمات را در scope برنامه ثبت کنید. |
 
 ## نصب
 
-بستهٔ پایه از کتابخانهٔ استاندارد پایتون استفاده می‌کند. برای اجرای مثال زیر در پایتون ۳.۱۱ تا ۳.۱۴ افزونهٔ `delimited` را نصب کنید.
+بستهٔ پایه از کتابخانهٔ استاندارد پایتون استفاده می‌کند. فقط افزونه‌های موردنیاز
+را نصب کنید.
 
-```bash
+```sh
 python -m pip install papilio-tools
-python -m pip install 'papilio-tools[delimited]'
 ```
 
-## خواندن و نوشتن اولین فایل CSV
+## اجرای یک دسته با هم‌زمانی محدود
 
-مثال را با نام `orders.py` ذخیره کنید.
+نمونه را با نام `example.py` ذخیره کنید و `python example.py` را اجرا کنید.
+بدون نصب افزونه، `[7, 5]` را به ترتیب ورودی چاپ می‌کند.
 
 ```python
-from decimal import Decimal
+import asyncio
 
-from pydantic import BaseModel
-
-from papilio_tools.delimited import Delimited
+from papilio_tools.asyncio import thread
 
 
-class Order(BaseModel):
-    code: str
-    amount: Decimal
+async def main() -> None:
+    lengths = await thread.map(len, ("billing", "users"), limit=2)
+    print(lengths)
 
 
-orders = Delimited(Order)
-orders.write("orders.csv", [Order(code="0012", amount=Decimal("125.00"))])
-order = orders.read("orders.csv")[0]
-print(order.code, order.amount)
+asyncio.run(main())
 ```
 
-```console
-$ python orders.py
-0012 125.00
-```
-
-[استفاده از TSV و فایل async][delimited] · [خواندن جریانی JSON Lines][jsonl] · [ثبت ابزارها در Dishka][dishka] · [مشارکت][contributing]
+قابلیت‌های کش، Locale و فایل‌های جدولی به بسته‌های جدا منتقل شده‌اند.
+[راهنمای مهاجرت][migration] مسیرهای نصب و import جدید را نشان می‌دهد.
 
 ## مجموعهٔ Papilio
 
@@ -81,6 +70,9 @@ $ python orders.py
 | [Papilio API](https://github.com/amupouya/papilio-api/blob/main/README.fa.md) | ساخت API با FastAPI و Litestar، کنترلرها، اعتبارسنجی و پاسخ‌های استاندارد |
 | [Papilio DB](https://github.com/amupouya/papilio-db/blob/main/README.fa.md) | دسترسی به دیتابیس رابطه‌ای، repository، مهاجرت و مدیریت سشن |
 | [Papilio Tasks](https://github.com/amupouya/papilio-tasks/blob/main/README.fa.md) | تسک‌های پس‌زمینه، زمان‌بندی و مصرف رویدادها |
+| [Papilio Cache](https://github.com/amupouya/papilio-cache) | کش حافظه‌ای، Redis و کش چندلایه |
+| [Papilio Locale](https://github.com/amupouya/papilio-locale) | قالب‌بندی محلی، ابزارهای زبان، تاریخ و تقویم |
+| [Papilio Tabular](https://github.com/amupouya/papilio-tabular) | فایل‌های تایپ‌دار Excel، CSV/TSV و JSON Lines |
 
 [اطلاعیهٔ نسخه‌ها در تلگرام](https://t.me/papilio_framework)
 
@@ -90,12 +82,7 @@ Papilio Tools با [مجوز MIT](https://github.com/amupouya/papilio-tools/blob
 
 [discovery]: https://github.com/amupouya/papilio-tools/blob/main/docs/discovery.md
 [settings]: https://github.com/amupouya/papilio-tools/blob/main/docs/settings.md
-[excel]: https://github.com/amupouya/papilio-tools/blob/main/docs/excel.md
-[delimited]: https://github.com/amupouya/papilio-tools/blob/main/docs/delimited.md
-[jsonl]: https://github.com/amupouya/papilio-tools/blob/main/docs/jsonl.md
-[cache]: https://github.com/amupouya/papilio-tools/blob/main/docs/cache.md
-[locale]: https://github.com/amupouya/papilio-tools/blob/main/docs/locale.md
-[dates]: https://github.com/amupouya/papilio-tools/blob/main/docs/dates.md
 [asyncio]: https://github.com/amupouya/papilio-tools/blob/main/docs/asyncio.md
 [dishka]: https://github.com/amupouya/papilio-tools/blob/main/docs/dishka.md
 [contributing]: https://github.com/amupouya/papilio-tools/blob/main/CONTRIBUTING.md
+[migration]: https://github.com/amupouya/papilio-tools/blob/main/docs/migration.md

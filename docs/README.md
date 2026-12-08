@@ -15,19 +15,10 @@ Use [Discovery](discovery.md) to select files from one or more roots.
 
 Use [Settings](settings.md) to load and validate application configuration.
 
-Use [Excel](excel.md) for typed workbook imports, exports, and templates.
+Use [Dishka](dishka.md) to register a validated settings snapshot.
 
-Use [CSV and TSV](delimited.md) for typed delimited files.
-
-Use [JSON Lines](jsonl.md) to stream typed records.
-
-Use [Dishka](dishka.md) to register toolbox services and application-owned objects.
-
-Use [Cache](cache.md) to choose between local memory, function memoization,
-and Redis entries shared across workers.
-
-Use [Locale](locale.md) for localized formatting, translations, and
-language-specific tools.
+The [migration guide](migration.md) maps the previous cache, locale, and
+tabular imports and extras to their standalone packages.
 
 See the [changelog](../CHANGELOG.md) for available capabilities and the
 [contributor guide](../CONTRIBUTING.md) for testing installed distributions.

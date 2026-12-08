@@ -20,8 +20,9 @@
   </p>
 </div>
 
-Install the extras your application uses. File import, configuration,
-locale formatting, and caching are independently installable capabilities.
+Papilio Tools is the general-purpose toolbox in the Papilio family.
+Use its independent helpers from libraries, workers, CLI programs, and
+modular applications.
 
 ## What you can build
 
@@ -29,52 +30,39 @@ locale formatting, and caching are independently installable capabilities.
 | --- | --- |
 | [**Discovery**][discovery] | Select files and packages across features and load typed exports at startup. |
 | [**Settings**][settings] | Validate one configuration file with environment and constructor overrides. |
-| [**Excel**][excel] | Import and export typed worksheets and fill workbook templates. |
-| [**CSV and TSV**][delimited] · [**JSON Lines**][jsonl] | Read and write typed files from synchronous and asynchronous code. |
-| [**Cache**][cache] | Memoize functions and share application data with memory, Redis, or layered caches. |
-| [**Locale and dates**][locale] · [**Calendars**][dates] | Format localized values and work with Jalali and other calendars. |
 | [**Asyncio workers**][asyncio] | Run synchronous work in thread and process pools from async code. |
-| [**Dishka**][dishka] | Register file handlers, settings, and caches at application scope. |
+| [**Dishka**][dishka] | Register a validated settings snapshot at application scope. |
 
 ## Installation
 
-The base package uses the Python standard library. Install the `delimited`
-extra to run the example below on Python 3.11–3.14.
+The base package uses the Python standard library. Install only the extras
+you need.
 
-```bash
+```sh
 python -m pip install papilio-tools
-python -m pip install 'papilio-tools[delimited]'
 ```
 
-## Read and write your first CSV file
+## Run a bounded batch
 
-Save this as `orders.py`.
+Save this as `example.py` and run `python example.py`. It prints `[7, 5]`
+in input order, without installing any extras.
 
 ```python
-from decimal import Decimal
+import asyncio
 
-from pydantic import BaseModel
-
-from papilio_tools.delimited import Delimited
+from papilio_tools.asyncio import thread
 
 
-class Order(BaseModel):
-    code: str
-    amount: Decimal
+async def main() -> None:
+    lengths = await thread.map(len, ("billing", "users"), limit=2)
+    print(lengths)
 
 
-orders = Delimited(Order)
-orders.write("orders.csv", [Order(code="0012", amount=Decimal("125.00"))])
-order = orders.read("orders.csv")[0]
-print(order.code, order.amount)
+asyncio.run(main())
 ```
 
-```console
-$ python orders.py
-0012 125.00
-```
-
-[Use TSV or async file I/O][delimited] · [Stream JSON Lines][jsonl] · [Register tools with Dishka][dishka] · [Contribute][contributing]
+Cache, locale, and tabular features have moved to separate packages. Use
+the [migration guide][migration] to update existing imports and extras.
 
 ## Papilio ecosystem
 
@@ -83,6 +71,9 @@ $ python orders.py
 | [Papilio API](https://github.com/amupouya/papilio-api) | HTTP APIs, controllers, validation, and responses for FastAPI and Litestar. |
 | [Papilio DB](https://github.com/amupouya/papilio-db) | Relational database access, repositories, migrations, and scoped sessions. |
 | [Papilio Tasks](https://github.com/amupouya/papilio-tasks) | Background jobs, scheduled work, and event consumers. |
+| [Papilio Cache](https://github.com/amupouya/papilio-cache) | Memory, Redis, and layered caching. |
+| [Papilio Locale](https://github.com/amupouya/papilio-locale) | Locale formatting, language utilities, dates, and calendars. |
+| [Papilio Tabular](https://github.com/amupouya/papilio-tabular) | Typed Excel, CSV/TSV, and JSON Lines files. |
 
 [Release announcements on Telegram](https://t.me/papilio_framework)
 
@@ -92,12 +83,7 @@ Papilio Tools is released under the [MIT license](https://github.com/amupouya/pa
 
 [discovery]: https://github.com/amupouya/papilio-tools/blob/main/docs/discovery.md
 [settings]: https://github.com/amupouya/papilio-tools/blob/main/docs/settings.md
-[excel]: https://github.com/amupouya/papilio-tools/blob/main/docs/excel.md
-[delimited]: https://github.com/amupouya/papilio-tools/blob/main/docs/delimited.md
-[jsonl]: https://github.com/amupouya/papilio-tools/blob/main/docs/jsonl.md
-[cache]: https://github.com/amupouya/papilio-tools/blob/main/docs/cache.md
-[locale]: https://github.com/amupouya/papilio-tools/blob/main/docs/locale.md
-[dates]: https://github.com/amupouya/papilio-tools/blob/main/docs/dates.md
 [asyncio]: https://github.com/amupouya/papilio-tools/blob/main/docs/asyncio.md
 [dishka]: https://github.com/amupouya/papilio-tools/blob/main/docs/dishka.md
 [contributing]: https://github.com/amupouya/papilio-tools/blob/main/CONTRIBUTING.md
+[migration]: https://github.com/amupouya/papilio-tools/blob/main/docs/migration.md
