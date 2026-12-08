@@ -2,7 +2,7 @@ from collections.abc import Callable, Sequence
 from importlib import import_module
 from pathlib import Path
 from types import TracebackType
-from typing import Protocol, cast
+from typing import Protocol, TypedDict, cast
 
 from ._values import Formula, OutputValue
 
@@ -43,7 +43,15 @@ class Workbook(Protocol):
     def add_format(self, properties: dict[str, str]) -> object: ...
 
 
+class WorkbookOptions(TypedDict, total=False):
+    constant_memory: bool
+    strings_to_formulas: bool
+    strings_to_urls: bool
+    default_date_format: str
+    tmpdir: str
+
+
 new_workbook = cast(
-    Callable[[Path, dict[str, object]], Workbook],
+    Callable[[Path, WorkbookOptions], Workbook],
     import_module("xlsxwriter").Workbook,
 )

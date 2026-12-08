@@ -9,7 +9,7 @@ from ._files import input_file, output_file
 from ._sheet import SheetData
 from ._template import TemplateData
 from ._values import File, Formula
-from ._xlsxwriter import Workbook, new_workbook
+from ._xlsxwriter import Workbook, WorkbookOptions, new_workbook
 from ._xlsxwriter import Worksheet as OutputWorksheet
 
 
@@ -18,7 +18,7 @@ def write_sheets(destination: File, sheets: tuple[SheetData, ...]) -> None:
         raise ValueError("An Excel workbook requires at least one sheet.")
 
     with output_file(destination) as temporary:
-        options: dict[str, object] = {
+        options: WorkbookOptions = {
             "constant_memory": True,
             "strings_to_formulas": False,
             "strings_to_urls": False,
