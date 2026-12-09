@@ -6,7 +6,7 @@ base Tools wheel and doesn't require the Numeric extra.
 Install the base package:
 
 ```sh
-python -m pip install 'papilio-tools>=0.2.0'
+python -m pip install 'papilio-tools>=0.2.1'
 ```
 
 ## Build a pipeline

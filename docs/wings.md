@@ -7,7 +7,7 @@ database connection, or ORM integration.
 Install the base package:
 
 ```sh
-python -m pip install 'papilio-tools>=0.2.0'
+python -m pip install 'papilio-tools>=0.2.1'
 ```
 
 ## Query models
@@ -151,7 +151,7 @@ print(query.distinct().order_by().to_list())
 It prints `[1, 2, 3]`. Install the optional companion on Linux x86-64:
 
 ```sh
-python -m pip install --only-binary=:all: 'papilio-tools[wings]>=0.2.0'
+python -m pip install --only-binary=:all: 'papilio-tools[wings]>=0.2.1'
 ```
 
 The optional companion has no OpenBLAS dependency. The base package needs
