@@ -1,0 +1,31 @@
+[build-system]
+requires = ["scikit-build-core>=0.11,<2", "scipy-openblas32==0.3.34.481.6"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "papilio-tools-native"
+version = "0.1.0"
+description = "Private native kernels used by Papilio Tools Numeric"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT AND BSD-3-Clause AND BSD-3-Clause-Attribution"
+license-files = ["LICENSE"]
+dependencies = []
+
+[tool.scikit-build]
+cmake.version = ">=3.26"
+wheel.py-api = "cp311"
+wheel.packages = []
+sdist.include = ["*.c", "*.h", "CMakeLists.txt", "LICENSE", "README.md"]
+sdist.exclude = ["__init__.py", "*.pyi"]
+
+[tool.cibuildwheel]
+build = "cp311-manylinux_x86_64"
+build-verbosity = 1
+before-build = "pip install scipy-openblas32==0.3.34.481.6"
+
+[tool.cibuildwheel.linux]
+manylinux-x86_64-image = "manylinux_2_28"
+repair-wheel-command = """
+LD_LIBRARY_PATH="$(python -c 'import scipy_openblas32 as b; print(b.get_lib_dir())')" auditwheel repair --plat manylinux_2_28_x86_64 -w {dest_dir} {wheel}
+"""

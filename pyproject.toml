@@ -27,6 +27,7 @@ Issues = "https://github.com/amupouya/papilio-tools/issues"
 Releases = "https://github.com/amupouya/papilio-tools/releases"
 
 [project.optional-dependencies]
+numeric = ["papilio-tools-native==0.1.0"]
 process = ["anyio>=4.4,<5"]
 settings = ["pydantic-settings>=2.8,<3"]
 settings-dishka = ["papilio-tools[settings]", "dishka>=1.8,<2"]
@@ -44,6 +45,14 @@ dev = [
 
 [tool.hatch.build.targets.wheel]
 packages = ["papilio_tools"]
+exclude = [
+    "/papilio_tools/numeric/_internal/*.c",
+    "/papilio_tools/numeric/_internal/*.h",
+    "/papilio_tools/numeric/_internal/CMakeLists.txt",
+    "/papilio_tools/numeric/_internal/pyproject.toml",
+    "/papilio_tools/numeric/_internal/README.md",
+    "/papilio_tools/numeric/_internal/LICENSE",
+]
 
 [tool.hatch.build.targets.sdist]
 only-include = [

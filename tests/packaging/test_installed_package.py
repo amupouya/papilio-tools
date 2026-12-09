@@ -36,7 +36,7 @@ for moved in ('cache', 'locale', 'excel', 'delimited', 'jsonl'):
 package = distribution('papilio-tools')
 assert all('; extra ==' in requirement for requirement in package.requires or ())
 assert set(package.metadata.get_all('Provides-Extra', ())) == {
-    'process', 'settings', 'settings-dishka', 'settings-yaml',
+    'numeric', 'process', 'settings', 'settings-dishka', 'settings-yaml',
 }
 assert package.metadata['License-Expression'] == 'MIT'
 """
