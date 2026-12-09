@@ -32,6 +32,7 @@ process = ["anyio>=4.4,<5"]
 settings = ["pydantic-settings>=2.8,<3"]
 settings-dishka = ["papilio-tools[settings]", "dishka>=1.8,<2"]
 settings-yaml = ["papilio-tools[settings]", "PyYAML>=6,<7"]
+wings = ["papilio-tools-wings-native==0.1.0"]
 
 [dependency-groups]
 test = ["pytest>=9,<10"]
