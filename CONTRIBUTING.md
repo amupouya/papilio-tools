@@ -59,7 +59,7 @@ Push the release commit and verify CI on `main`. Create the matching
 workflow on that tag with publishing enabled.
 
 ```sh
-gh workflow run ci.yml --ref v0.2.1 -f publish=true
+gh workflow run ci.yml --ref v0.3.0 -f publish=true
 ```
 
 The workflow publishes the Linux x86-64 companion wheels first, verifies the

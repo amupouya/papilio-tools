@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0
 
 - Add `mapper.to()` for reusable conversions from mappings, objects, or
   arbitrary inputs to named factories. Dataclass and dictionary outputs need

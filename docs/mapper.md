@@ -4,8 +4,8 @@ Prepare one conversion per use case with `mapper.to()`. Import the resulting
 callable from any module that needs it. There is no global registry, runtime
 setup, or dependency on an ORM or an application framework.
 
-Mapper is not yet on PyPI. From the project checkout, install it with
-`python -m pip install .`. No extra is needed for the example below.
+Install Mapper with `python -m pip install 'papilio-tools>=0.3.0'`.
+No extra is needed for the example below.
 
 Save as `users.py` and run `python users.py` outside the checkout:
 

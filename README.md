@@ -7,7 +7,7 @@
   <p>Typed, framework-independent tools for Python libraries, workers, CLI programs, and modular applications.</p>
   <p>Built on the Python standard library, with optional integrations including <a href="https://docs.pydantic.dev/">Pydantic</a> and <a href="https://dishka.readthedocs.io/">Dishka</a></p>
   <p>
-    <a href="https://github.com/amupouya/papilio-tools/blob/main/CHANGELOG.md#021"><img alt="Repository version 0.2.1" src="https://img.shields.io/badge/version-0.2.1-C64F2A"></a>
+    <a href="https://github.com/amupouya/papilio-tools/blob/main/CHANGELOG.md#030"><img alt="Repository version 0.3.0" src="https://img.shields.io/badge/version-0.3.0-C64F2A"></a>
     <a href="https://github.com/amupouya/papilio-tools/actions/workflows/ci.yml"><img alt="CI status on main" src="https://github.com/amupouya/papilio-tools/actions/workflows/ci.yml/badge.svg?branch=main&amp;event=push"></a>
     <a href="https://pypi.org/project/papilio-tools/"><img alt="Python 3.11–3.14" src="https://img.shields.io/badge/Python-3.11%E2%80%933.14-3776AB?logo=python&amp;logoColor=white"></a>
     <a href="https://github.com/amupouya/papilio-tools/blob/main/LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-7C3AED"></a>
@@ -35,7 +35,7 @@ modular applications.
 | [**Seq**][seq] | Transform, window and batch ordinary iterables. |
 | [**Numeric**][numeric] | Work with typed buffers and native numeric operations. |
 | [**Wings**][wings] | Compose typed, in-memory queries over ordinary models or prepared keys. |
-| [**Mapper**][mapper] | Prepare a reusable conversion from records to a model or factory (unreleased). |
+| [**Mapper**][mapper] | Prepare a reusable conversion from records to a model or factory. |
 
 ## Installation
 
