@@ -15,6 +15,9 @@ Use [Discovery](discovery.md) to select files from one or more roots.
 
 Use [Settings](settings.md) to load and validate application configuration.
 
+Use [Numeric](numeric.md) for typed buffers and native math. Its optional
+wheel is separate from the base Tools install.
+
 Use [Dishka](dishka.md) to register a validated settings snapshot.
 
 The [migration guide](migration.md) maps the previous cache, locale, and

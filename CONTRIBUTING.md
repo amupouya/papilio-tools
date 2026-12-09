@@ -30,6 +30,11 @@ CI builds the wheel from the source distribution and installs it outside the
 checkout on Python 3.11, 3.12, 3.13, and 3.14. Update the version in the manifest,
 both READMEs, and the changelog together when preparing an approved release.
 
+Use the [Numeric wheelhouse instructions](docs/numeric.md#install) to build
+and test the optional native component. A Numeric release needs the
+companion `papilio-tools-native` wheel published before the matching Tools
+extra is published. The base release job does not upload the companion.
+
 ## Publishing
 
 The release workflow uses the GitHub `pypi` environment and a PyPI Trusted
