@@ -69,19 +69,6 @@ asyncio.run(main())
 قابلیت‌های کش، Locale و فایل‌های جدولی به بسته‌های جدا منتقل شده‌اند.
 [راهنمای مهاجرت][migration] مسیرهای نصب و import جدید را نشان می‌دهد.
 
-## مجموعهٔ Papilio
-
-| پروژه | کاربرد |
-| --- | --- |
-| [Papilio API](https://github.com/amupouya/papilio-api/blob/main/README.fa.md) | ساخت API با FastAPI و Litestar، کنترلرها، اعتبارسنجی و پاسخ‌های استاندارد |
-| [Papilio DB](https://github.com/amupouya/papilio-db/blob/main/README.fa.md) | دسترسی به دیتابیس رابطه‌ای، repository، مهاجرت و مدیریت سشن |
-| [Papilio Tasks](https://github.com/amupouya/papilio-tasks/blob/main/README.fa.md) | تسک‌های پس‌زمینه، زمان‌بندی و مصرف رویدادها |
-| [Papilio Cache](https://github.com/amupouya/papilio-cache) | کش حافظه‌ای، Redis و کش چندلایه |
-| [Papilio Locale](https://github.com/amupouya/papilio-locale) | قالب‌بندی محلی، ابزارهای زبان، تاریخ و تقویم |
-| [Papilio Tabular](https://github.com/amupouya/papilio-tabular) | فایل‌های تایپ‌دار Excel، CSV/TSV و JSON Lines |
-
-[اطلاعیهٔ نسخه‌ها در تلگرام](https://t.me/papilio_framework)
-
 ## مجوز
 
 Papilio Tools با [مجوز MIT](https://github.com/amupouya/papilio-tools/blob/main/LICENSE) منتشر می‌شود.

@@ -70,19 +70,6 @@ asyncio.run(main())
 Cache, locale, and tabular features have moved to separate packages. Use
 the [migration guide][migration] to update existing imports and extras.
 
-## Papilio ecosystem
-
-| Project | Use it for |
-| --- | --- |
-| [Papilio API](https://github.com/amupouya/papilio-api) | HTTP APIs, controllers, validation, and responses for FastAPI and Litestar. |
-| [Papilio DB](https://github.com/amupouya/papilio-db) | Relational database access, repositories, migrations, and scoped sessions. |
-| [Papilio Tasks](https://github.com/amupouya/papilio-tasks) | Background jobs, scheduled work, and event consumers. |
-| [Papilio Cache](https://github.com/amupouya/papilio-cache) | Memory, Redis, and layered caching. |
-| [Papilio Locale](https://github.com/amupouya/papilio-locale) | Locale formatting, language utilities, dates, and calendars. |
-| [Papilio Tabular](https://github.com/amupouya/papilio-tabular) | Typed Excel, CSV/TSV, and JSON Lines files. |
-
-[Release announcements on Telegram](https://t.me/papilio_framework)
-
 ## License
 
 Papilio Tools is released under the [MIT license](https://github.com/amupouya/papilio-tools/blob/main/LICENSE).
