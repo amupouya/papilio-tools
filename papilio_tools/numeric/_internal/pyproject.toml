@@ -3,7 +3,7 @@ requires = ["scikit-build-core>=0.11,<2", "scipy-openblas32==0.3.34.481.6"]
 build-backend = "scikit_build_core.build"
 
 [project]
-name = "papilio-tools-native"
+name = "papilio-tools-numeric"
 version = "0.1.0"
 description = "Private native kernels used by Papilio Tools Numeric"
 readme = "README.md"

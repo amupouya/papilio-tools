@@ -1,4 +1,4 @@
-# Papilio Tools native kernels
+# Papilio Tools Numeric
 
 This is the binary companion for `papilio-tools[numeric]`. Applications use
 `papilio_tools.numeric` rather than importing the extension directly.

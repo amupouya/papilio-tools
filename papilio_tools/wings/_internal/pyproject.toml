@@ -3,7 +3,7 @@ requires = ["scikit-build-core>=0.11,<2"]
 build-backend = "scikit_build_core.build"
 
 [project]
-name = "papilio-tools-wings-native"
+name = "papilio-tools-wings"
 version = "0.1.0"
 description = "Private native query kernels for Papilio Tools Wings"
 readme = "README.md"

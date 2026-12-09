@@ -191,9 +191,9 @@ jobs:
     strategy:
       matrix:
         include:
-          - project: papilio-tools-native
+          - project: papilio-tools-numeric
             artifact: numeric-wheels
-          - project: papilio-tools-wings-native
+          - project: papilio-tools-wings
             artifact: wings-wheels
     environment:
       name: pypi

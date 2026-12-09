@@ -48,8 +48,8 @@ same repository, workflow, and environment.
 | PyPI project | Repository owner | Repository | Workflow | Environment |
 | --- | --- | --- | --- | --- |
 | `papilio-tools` | `amupouya` | `papilio-tools` | `ci.yml` | `pypi` |
-| `papilio-tools-native` | `amupouya` | `papilio-tools` | `ci.yml` | `pypi` |
-| `papilio-tools-wings-native` | `amupouya` | `papilio-tools` | `ci.yml` | `pypi` |
+| `papilio-tools-numeric` | `amupouya` | `papilio-tools` | `ci.yml` | `pypi` |
+| `papilio-tools-wings` | `amupouya` | `papilio-tools` | `ci.yml` | `pypi` |
 
 For a project not yet on PyPI, use a pending publisher in the maintainer's
 PyPI account. [PyPI Trusted Publishing](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/)
