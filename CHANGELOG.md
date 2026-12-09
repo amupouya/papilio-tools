@@ -5,11 +5,13 @@
 - Keep asyncio workers, discovery, and settings in Papilio Tools. Remove the
   cache, locale, and tabular modules and their installation extras now that
   their standalone packages are available. See the [migration guide](docs/migration.md).
-- Separate Numeric from the planned Seq iterator helpers. Build its native
+- Separate native Numeric from the Seq iterator helpers. Build its native
   companion with scikit-build-core and bundle OpenBLAS in repaired wheels.
 - Support signed and unsigned 8-, 16-, 32-, and 64-bit integers, float32,
   float64, and boolean masks. Add median, quantile, percentile, and Euclidean
   norm to the typed numeric operations.
+- Add lazy Seq pipelines for transformation, filtering, batches, windows,
+  stable uniqueness, and sorted merging. Seq runs without optional dependencies.
 
 ## 0.1.1
 

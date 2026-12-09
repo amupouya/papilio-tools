@@ -1,4 +1,6 @@
-# Numeric benchmark
+# Benchmarks
+
+## Numeric
 
 Run this with the [native wheel](../docs/numeric.md) installed in an isolated
 environment. NumPy is only a comparison and data generator in this script.
@@ -32,3 +34,28 @@ These measurements are workload-specific. In another run using a different
 sequence of random values, p95 at one million elements took 12.19 ms in
 Numeric and 12.00 ms in NumPy. Neither run measures Python object conversion,
 strided workloads, or other operations.
+
+## Seq
+
+Seq uses the base wheel and the standard library only. Run its comparisons
+without installing NumPy or the Numeric extra.
+
+```sh
+python benchmarks/seq.py
+```
+
+The two sides use identical callbacks and input. Both materialize the result,
+and timing includes constructing the iterator pipeline. The script checks
+equality, rotates the order, and reports seven-sample medians. A sample run
+on Linux x86-64, CPython 3.13.7, pinned to one logical CPU:
+
+| Operation | Items | Seq | Native Python |
+| --- | ---: | ---: | ---: |
+| Filter and map | 100,000 | 18.83 ms | 18.42 ms |
+| Pairwise | 100,000 | 11.35 ms | 10.55 ms |
+| Filter and map | 1,000,000 | 150.61 ms | 154.83 ms |
+| Pairwise | 1,000,000 | 123.60 ms | 119.16 ms |
+
+Seq delegates these operations to the same built-in iterator kernels, so
+the results do not establish a general speed advantage. This benchmark
+doesn't measure I/O, arbitrary window sizes, or callbacks that do real work.

@@ -15,6 +15,8 @@ Use [Discovery](discovery.md) to select files from one or more roots.
 
 Use [Settings](settings.md) to load and validate application configuration.
 
+Use [Seq](seq.md) to compose and batch ordinary Python iterables lazily.
+
 Use [Numeric](numeric.md) for typed buffers and native math. Its optional
 wheel is separate from the base Tools install.
 
