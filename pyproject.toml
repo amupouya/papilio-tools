@@ -52,6 +52,7 @@ exclude = [
     "/papilio_tools/numeric/_internal/pyproject.toml",
     "/papilio_tools/numeric/_internal/README.md",
     "/papilio_tools/numeric/_internal/LICENSE",
+    "/papilio_tools/wings/_internal/",
 ]
 
 [tool.hatch.build.targets.sdist]

@@ -1,0 +1,25 @@
+[build-system]
+requires = ["scikit-build-core>=0.11,<2"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "papilio-tools-wings-native"
+version = "0.1.0"
+description = "Private native query kernels for Papilio Tools Wings"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = []
+
+[tool.scikit-build]
+cmake.version = ">=3.26"
+wheel.py-api = "cp311"
+wheel.packages = []
+sdist.include = ["*.c", "*.h", "CMakeLists.txt", "LICENSE", "README.md"]
+
+[tool.cibuildwheel]
+build = "cp311-manylinux_x86_64"
+
+[tool.cibuildwheel.linux]
+manylinux-x86_64-image = "manylinux_2_28"
