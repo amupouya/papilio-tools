@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
 - Keep asyncio workers, discovery, and settings in Papilio Tools. Remove the
   cache, locale, and tabular modules and their installation extras now that
@@ -12,6 +12,9 @@
   norm to the typed numeric operations.
 - Add lazy Seq pipelines for transformation, filtering, batches, windows,
   stable uniqueness, and sorted merging. Seq runs without optional dependencies.
+
+- Add in-memory Wings queries over Python objects, with optional native
+  operations on prepared integer buffers and reusable multicolumn model keys.
 
 ## 0.1.1
 

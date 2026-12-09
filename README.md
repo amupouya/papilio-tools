@@ -7,7 +7,7 @@
   <p>Typed, framework-independent tools for Python libraries, workers, CLI programs, and modular applications.</p>
   <p>Built on the Python standard library, with optional integrations including <a href="https://docs.pydantic.dev/">Pydantic</a> and <a href="https://dishka.readthedocs.io/">Dishka</a></p>
   <p>
-    <a href="https://github.com/amupouya/papilio-tools/blob/main/CHANGELOG.md#011"><img alt="Repository version 0.1.1" src="https://img.shields.io/badge/version-0.1.1-C64F2A"></a>
+    <a href="https://github.com/amupouya/papilio-tools/blob/main/CHANGELOG.md#020"><img alt="Repository version 0.2.0" src="https://img.shields.io/badge/version-0.2.0-C64F2A"></a>
     <a href="https://github.com/amupouya/papilio-tools/actions/workflows/ci.yml"><img alt="CI status on main" src="https://github.com/amupouya/papilio-tools/actions/workflows/ci.yml/badge.svg?branch=main&amp;event=push"></a>
     <a href="https://pypi.org/project/papilio-tools/"><img alt="Python 3.11–3.14" src="https://img.shields.io/badge/Python-3.11%E2%80%933.14-3776AB?logo=python&amp;logoColor=white"></a>
     <a href="https://github.com/amupouya/papilio-tools/blob/main/LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-7C3AED"></a>
@@ -32,6 +32,9 @@ modular applications.
 | [**Settings**][settings] | Validate one configuration file with environment and constructor overrides. |
 | [**Asyncio workers**][asyncio] | Run synchronous work in thread and process pools from async code. |
 | [**Dishka**][dishka] | Register a validated settings snapshot at application scope. |
+| [**Seq**][seq] | Transform, window and batch ordinary iterables. |
+| [**Numeric**][numeric] | Work with typed buffers and native numeric operations. |
+| [**Wings**][wings] | Compose typed, in-memory queries over ordinary models or prepared keys. |
 
 ## Installation
 
@@ -87,3 +90,7 @@ Papilio Tools is released under the [MIT license](https://github.com/amupouya/pa
 [dishka]: https://github.com/amupouya/papilio-tools/blob/main/docs/dishka.md
 [contributing]: https://github.com/amupouya/papilio-tools/blob/main/CONTRIBUTING.md
 [migration]: https://github.com/amupouya/papilio-tools/blob/main/docs/migration.md
+
+[seq]: https://github.com/amupouya/papilio-tools/blob/main/docs/seq.md
+[numeric]: https://github.com/amupouya/papilio-tools/blob/main/docs/numeric.md
+[wings]: https://github.com/amupouya/papilio-tools/blob/main/docs/wings.md

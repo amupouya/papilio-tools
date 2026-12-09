@@ -30,26 +30,40 @@ CI builds the wheel from the source distribution and installs it outside the
 checkout on Python 3.11, 3.12, 3.13, and 3.14. Update the version in the manifest,
 both READMEs, and the changelog together when preparing an approved release.
 
-Use the [Numeric wheelhouse instructions](docs/numeric.md#install) to build
-and test the optional native component. A Numeric release needs the
-companion `papilio-tools-native` wheel published before the matching Tools
-extra is published. The base release job does not upload the companion.
+For local companion builds on Linux x86-64, run:
+
+```sh
+python -m pip install 'cibuildwheel>=3,<4'
+python -m build --wheel --outdir wheelhouse
+python -m cibuildwheel papilio_tools/numeric/_internal --output-dir wheelhouse
+python -m cibuildwheel papilio_tools/wings/_internal --output-dir wheelhouse
+python -m pip install --no-index --find-links=wheelhouse 'papilio-tools[numeric,wings]'
+```
 
 ## Publishing
 
-The release workflow uses the GitHub `pypi` environment and a PyPI Trusted
-Publisher for `amupouya/papilio-tools`, workflow `ci.yml`. The first
-publication uses a pending publisher in the maintainer's PyPI account.
-[PyPI Trusted Publishing](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/)
+Configure GitHub Trusted Publishing for the three PyPI projects using the
+same repository, workflow, and environment.
+
+| PyPI project | Repository owner | Repository | Workflow | Environment |
+| --- | --- | --- | --- | --- |
+| `papilio-tools` | `amupouya` | `papilio-tools` | `ci.yml` | `pypi` |
+| `papilio-tools-native` | `amupouya` | `papilio-tools` | `ci.yml` | `pypi` |
+| `papilio-tools-wings-native` | `amupouya` | `papilio-tools` | `ci.yml` | `pypi` |
+
+For a project not yet on PyPI, use a pending publisher in the maintainer's
+PyPI account. [PyPI Trusted Publishing](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/)
 
 Push the release commit and verify CI on `main`. Create the matching
 `vMAJOR.MINOR.PATCH` tag and verify its CI run. Then dispatch the same
 workflow on that tag with publishing enabled.
 
 ```sh
-gh workflow run ci.yml --ref v0.1.0 -f publish=true
+gh workflow run ci.yml --ref v0.2.0 -f publish=true
 ```
 
-The workflow checks the changelog notes in the source distribution, tests
-the built wheel, and uploads the verified files to PyPI. It then uses
-those same files and notes for the GitHub release.
+The workflow publishes the Linux x86-64 companion wheels first, verifies the
+base wheel against both public dependencies, and then publishes the base
+distribution. It uses the same base files and notes for the GitHub release
+and announces that release through Papilio Relay. Bump a companion and its
+matching extra pin when that companion changes.

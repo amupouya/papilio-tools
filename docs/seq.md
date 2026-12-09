@@ -3,13 +3,10 @@
 Seq builds lazy pipelines over ordinary Python iterables. It's part of the
 base Tools wheel and doesn't require the Numeric extra.
 
-Use the current checkout while Seq is unreleased. Build and install its
-wheel into an isolated environment from the repository root:
+Install the base package:
 
 ```sh
-python -m pip install build
-python -m build --wheel --outdir wheelhouse
-python -m pip install wheelhouse/papilio_tools-*-py3-none-any.whl
+python -m pip install 'papilio-tools>=0.2.0'
 ```
 
 ## Build a pipeline

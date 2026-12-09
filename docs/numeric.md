@@ -1,4 +1,4 @@
-# Numeric preview
+# Numeric
 
 Numeric works on typed one-dimensional buffers. It uses C for numeric kernels
 and OpenBLAS directly for compatible floating-point dot products. Neither
@@ -6,7 +6,7 @@ NumPy nor pandas is an execution dependency.
 
 ## Install
 
-Once the matching wheels are published, install Numeric with:
+On Linux x86-64, install Numeric with:
 
 ```sh
 python -m pip install --only-binary=:all: 'papilio-tools[numeric]'
@@ -15,7 +15,7 @@ python -m pip install --only-binary=:all: 'papilio-tools[numeric]'
 The extra selects the companion native wheel. It includes OpenBLAS for the
 supported platforms and does not compile C on your machine, use a system
 OpenBLAS package, or install NumPy or SciPy. A plain Tools install has no
-native dependency. The wheel pair is not published yet.
+native dependency.
 
 To build and test the Linux x86-64 wheelhouse from the checkout on a machine
 with Docker, use the same path as CI:
