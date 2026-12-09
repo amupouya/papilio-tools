@@ -19,6 +19,9 @@ Use [Seq](seq.md) to compose and batch ordinary Python iterables lazily.
 
 Use [Wings](wings.md) for typed in-memory queries, grouping, and joins.
 
+Use the [Mapper](mapper.md) to prepare reusable conversions to models or
+named factories. It is currently available from a source checkout.
+
 Use [Numeric](numeric.md) for typed buffers and native math. Its optional
 wheel is separate from the base Tools install.
 

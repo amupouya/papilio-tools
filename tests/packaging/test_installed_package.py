@@ -9,7 +9,7 @@ from importlib.resources import files
 from sys import modules, stdlib_module_names
 
 before = set(modules)
-from papilio_tools import discovery, seq, wings
+from papilio_tools import discovery, mapper, seq, wings
 from papilio_tools.asyncio import process, thread
 
 assert callable(thread.run)
@@ -19,6 +19,7 @@ assert callable(discovery.load_module)
 assert callable(discovery.classes)
 assert seq.iter(range(5)).chunk(2).to_list() == [(0, 1), (2, 3), (4,)]
 assert wings.query([3, 1, 3]).distinct().order_by().to_list() == [1, 3]
+assert mapper.to(dict, id=lambda row: row['id'])({'id': 5}) == {'id': 5}
 loaded = {name.split('.')[0] for name in set(modules) - before}
 # multiprocessing registers an alias for the interpreter's main module.
 assert loaded <= stdlib_module_names | {'papilio_tools', '__mp_main__'}, sorted(loaded)

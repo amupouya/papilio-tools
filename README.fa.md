@@ -34,6 +34,7 @@ Papilio Tools جعبه‌ابزار عمومی خانوادهٔ Papilio است. 
 | [**Seq**][seq] | iterableها را تبدیل، پنجره‌بندی و دسته‌بندی کنید. |
 | [**Numeric**][numeric] | روی بافرهای تایپ‌دار محاسبات عددی بومی انجام دهید. |
 | [**Wings**][wings] | روی مدل‌های معمولی یا کلیدهای آماده کوئری تایپ‌دار درون حافظه بنویسید. |
+| [**Mapper**][mapper] | تبدیل قابل استفادهٔ مجدد از رکورد به مدل یا تابع سازنده آماده کنید (هنوز منتشر نشده). |
 
 ## نصب
 
@@ -93,3 +94,4 @@ Papilio Tools با [مجوز MIT](https://github.com/amupouya/papilio-tools/blob
 [seq]: https://github.com/amupouya/papilio-tools/blob/main/docs/seq.md
 [numeric]: https://github.com/amupouya/papilio-tools/blob/main/docs/numeric.md
 [wings]: https://github.com/amupouya/papilio-tools/blob/main/docs/wings.md
+[mapper]: https://github.com/amupouya/papilio-tools/blob/main/docs/mapper.md

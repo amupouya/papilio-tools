@@ -36,9 +36,11 @@ wings = ["papilio-tools-wings==0.1.0"]
 
 [dependency-groups]
 test = ["pytest>=9,<10"]
+test-mapper = ["pydantic>=2.11,<3", "msgspec>=0.23,<1"]
 build = ["build>=1.2,<2", "twine>=6,<8"]
 dev = [
     { include-group = "test" },
+    { include-group = "test-mapper" },
     { include-group = "build" },
     "pyright>=1.1.390,<2",
     "ruff>=0.15,<1",

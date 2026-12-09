@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Add `mapper.to()` for reusable conversions from mappings, objects, or
+  arbitrary inputs to named factories. Dataclass and dictionary outputs need
+  no extra dependency, and Pydantic and msgspec destinations validate natively.
+
 ## 0.2.1
 
 - Keep asyncio workers, discovery, and settings in Papilio Tools. Remove the

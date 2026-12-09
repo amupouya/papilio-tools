@@ -35,6 +35,7 @@ modular applications.
 | [**Seq**][seq] | Transform, window and batch ordinary iterables. |
 | [**Numeric**][numeric] | Work with typed buffers and native numeric operations. |
 | [**Wings**][wings] | Compose typed, in-memory queries over ordinary models or prepared keys. |
+| [**Mapper**][mapper] | Prepare a reusable conversion from records to a model or factory (unreleased). |
 
 ## Installation
 
@@ -94,3 +95,4 @@ Papilio Tools is released under the [MIT license](https://github.com/amupouya/pa
 [seq]: https://github.com/amupouya/papilio-tools/blob/main/docs/seq.md
 [numeric]: https://github.com/amupouya/papilio-tools/blob/main/docs/numeric.md
 [wings]: https://github.com/amupouya/papilio-tools/blob/main/docs/wings.md
+[mapper]: https://github.com/amupouya/papilio-tools/blob/main/docs/mapper.md
