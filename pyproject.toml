@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "papilio-tools"
-version = "0.3.0"
+version = "0.3.1"
 description = "Typed tools for modular Python applications"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -27,12 +27,12 @@ Issues = "https://github.com/amupouya/papilio-tools/issues"
 Releases = "https://github.com/amupouya/papilio-tools/releases"
 
 [project.optional-dependencies]
-numeric = ["papilio-tools-numeric==0.1.0"]
+numeric = ["papilio-tools-numeric==0.1.1"]
 process = ["anyio>=4.4,<5"]
 settings = ["pydantic-settings>=2.8,<3"]
 settings-dishka = ["papilio-tools[settings]", "dishka>=1.8,<2"]
 settings-yaml = ["papilio-tools[settings]", "PyYAML>=6,<7"]
-wings = ["papilio-tools-wings==0.1.0"]
+wings = ["papilio-tools-wings==0.1.1"]
 
 [dependency-groups]
 test = ["pytest>=9,<10"]
@@ -54,6 +54,7 @@ exclude = [
     "/papilio_tools/numeric/_internal/CMakeLists.txt",
     "/papilio_tools/numeric/_internal/pyproject.toml",
     "/papilio_tools/numeric/_internal/README.md",
+    "/papilio_tools/numeric/_internal/repair_wheel.py",
     "/papilio_tools/numeric/_internal/LICENSE",
     "/papilio_tools/wings/_internal/",
 ]

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1
+
+- Build and test Numeric and Wings wheels for Linux, Alpine, macOS, and
+  Windows on x86-64 and ARM64. Bundle OpenBLAS with each Numeric wheel.
+
 ## 0.3.0
 
 - Add `mapper.to()` for reusable conversions from mappings, objects, or

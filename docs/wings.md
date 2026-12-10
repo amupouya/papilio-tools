@@ -148,7 +148,7 @@ query = wings.query(values)
 print(query.distinct().order_by().to_list())
 ```
 
-It prints `[1, 2, 3]`. Install the optional companion on Linux x86-64:
+It prints `[1, 2, 3]`. Install the optional companion from a compatible wheel:
 
 ```sh
 python -m pip install --only-binary=:all: 'papilio-tools[wings]>=0.2.1'
@@ -156,3 +156,9 @@ python -m pip install --only-binary=:all: 'papilio-tools[wings]>=0.2.1'
 
 The optional companion has no OpenBLAS dependency. The base package needs
 neither this companion nor a compiler.
+
+The release matrix covers Linux and Alpine, macOS, and Windows on x86-64 and
+ARM64. Binary installs target regular CPython 3.11 or newer. Check the
+[release files](https://pypi.org/project/papilio-tools-wings/#files) for the
+wheels available now. The companion can also build from source with CMake
+and a C compiler.

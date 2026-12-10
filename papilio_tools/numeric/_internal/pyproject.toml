@@ -4,7 +4,7 @@ build-backend = "scikit_build_core.build"
 
 [project]
 name = "papilio-tools-numeric"
-version = "0.1.0"
+version = "0.1.1"
 description = "Private native kernels used by Papilio Tools Numeric"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -16,16 +16,22 @@ dependencies = []
 cmake.version = ">=3.26"
 wheel.py-api = "cp311"
 wheel.packages = []
-sdist.include = ["*.c", "*.h", "CMakeLists.txt", "LICENSE", "README.md"]
+sdist.include = ["*.c", "*.h", "CMakeLists.txt", "LICENSE", "README.md", "repair_wheel.py"]
 sdist.exclude = ["__init__.py", "*.pyi"]
 
 [tool.cibuildwheel]
-build = "cp311-manylinux_x86_64"
+build = "cp311-*"
 build-verbosity = 1
 before-build = "pip install scipy-openblas32==0.3.34.481.6"
 
 [tool.cibuildwheel.linux]
 manylinux-x86_64-image = "manylinux_2_28"
-repair-wheel-command = """
-LD_LIBRARY_PATH="$(python -c 'import scipy_openblas32 as b; print(b.get_lib_dir())')" auditwheel repair --plat manylinux_2_28_x86_64 -w {dest_dir} {wheel}
-"""
+manylinux-aarch64-image = "manylinux_2_28"
+repair-wheel-command = 'python "{package}/repair_wheel.py" "{wheel}" "{dest_dir}"'
+
+[tool.cibuildwheel.macos]
+repair-wheel-command = 'python "{package}/repair_wheel.py" "{wheel}" "{dest_dir}"'
+
+[tool.cibuildwheel.windows]
+before-build = "pip install scipy-openblas32==0.3.34.481.6 delvewheel"
+repair-wheel-command = 'python "{package}/repair_wheel.py" "{wheel}" "{dest_dir}"'

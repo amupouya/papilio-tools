@@ -33,12 +33,19 @@ both READMEs, and the changelog together when preparing an approved release.
 For local companion builds on Linux x86-64, run:
 
 ```sh
-python -m pip install 'cibuildwheel>=3,<4'
+python -m pip install 'cibuildwheel>=4.3,<5'
 python -m build --wheel --outdir wheelhouse
 python -m cibuildwheel papilio_tools/numeric/_internal --output-dir wheelhouse
 python -m cibuildwheel papilio_tools/wings/_internal --output-dir wheelhouse
 python -m pip install --no-index --find-links=wheelhouse 'papilio-tools[numeric,wings]'
 ```
+
+CI builds CPython stable-ABI wheels for Linux (glibc and musl), macOS, and
+Windows, each on x86-64 and ARM64. Each wheel is audited and tested without
+its build dependencies on the corresponding platform. Numeric bundles OpenBLAS
+through auditwheel, delocate, or delvewheel, depending on the platform. Use
+cibuildwheel for standalone Numeric wheels. A plain source build does not
+perform that bundling step.
 
 ## Publishing
 
@@ -62,8 +69,9 @@ workflow on that tag with publishing enabled.
 gh workflow run ci.yml --ref v0.3.0 -f publish=true
 ```
 
-The workflow publishes the Linux x86-64 companion wheels first, verifies the
-base wheel against both public dependencies, and then publishes the base
+The workflow publishes the tested companion wheels and the Wings source
+distribution first, verifies the base wheel against both public dependencies,
+and then publishes the base
 distribution. It uses the same base files and notes for the GitHub release
 and announces that release through Papilio Relay. Bump a companion and its
 matching extra pin when that companion changes.

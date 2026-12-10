@@ -109,90 +109,136 @@ jobs:
           python -m pip check
           python -I -m pytest --import-mode=importlib "$GITHUB_WORKSPACE/tests/settings"
 
-  numeric-wheel:
-    name: Numeric portable wheel
+  native-wheels:
+    name: ${{ matrix.component }} wheel on ${{ matrix.platform }}
     needs: package
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        component: [numeric, wings]
+        platform: [manylinux-x86-64, manylinux-arm64, musllinux-x86-64, musllinux-arm64, macos-x86-64, macos-arm64, windows-x86-64, windows-arm64]
+        include:
+          - platform: manylinux-x86-64
+            runner: ubuntu-24.04
+            arch: x86_64
+            selector: cp311-manylinux_x86_64
+          - platform: manylinux-arm64
+            runner: ubuntu-24.04-arm
+            arch: aarch64
+            selector: cp311-manylinux_aarch64
+          - platform: musllinux-x86-64
+            runner: ubuntu-24.04
+            arch: x86_64
+            selector: cp311-musllinux_x86_64
+            alpine: true
+          - platform: musllinux-arm64
+            runner: ubuntu-24.04-arm
+            arch: aarch64
+            selector: cp311-musllinux_aarch64
+            alpine: true
+          - platform: macos-x86-64
+            runner: macos-15-intel
+            arch: x86_64
+            selector: cp311-macosx_x86_64
+            macos-min: '10.13'
+          - platform: macos-arm64
+            runner: macos-26
+            arch: arm64
+            selector: cp311-macosx_arm64
+            macos-min: '11.0'
+          - platform: windows-x86-64
+            runner: windows-2022
+            arch: AMD64
+            selector: cp311-win_amd64
+          - platform: windows-arm64
+            runner: windows-11-arm
+            arch: ARM64
+            selector: cp314-win_arm64
     env:
       OPENBLAS_NUM_THREADS: '1'
       OMP_NUM_THREADS: '1'
+      CMAKE_BUILD_PARALLEL_LEVEL: '2'
+      CIBW_ARCHS: ${{ matrix.arch }}
+      CIBW_BUILD: ${{ matrix.selector }}
+      MACOSX_DEPLOYMENT_TARGET: ${{ matrix.macos-min || '11.0' }}
+      COMPONENT: ${{ matrix.component }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
-          python-version: '3.11'
+          python-version: '3.14'
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
           name: distributions
           path: ${{ runner.temp }}/base-dist
-      - name: Build and repair the native wheel
-        run: |
-          python -m pip install 'cibuildwheel>=3,<4' 'abi3audit>=0.0.24,<1'
-          python -m cibuildwheel papilio_tools/numeric/_internal --output-dir "$RUNNER_TEMP/native-dist"
-          python -m abi3audit --strict "$RUNNER_TEMP/native-dist/"*.whl
-      - name: Verify the native wheel outside the checkout
-        working-directory: ${{ runner.temp }}
-        run: |
-          python -m pip install 'pytest>=9,<10'
-          wheels=(base-dist/*.whl)
-          python -m pip install --no-index --find-links=native-dist "${wheels[0]}[numeric]"
-          python -m pip check
-          python -I -c "from papilio_tools.numeric import dot"
-          python -I -m pytest --import-mode=importlib "$GITHUB_WORKSPACE/tests/numeric"
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v7
-        with:
-          name: numeric-wheels
-          path: ${{ runner.temp }}/native-dist/*.whl
-          if-no-files-found: error
-
-  wings-wheel:
-    name: Wings portable wheel
-    needs: package
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
-        with:
-          python-version: '3.11'
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
-        with:
-          name: distributions
-          path: ${{ runner.temp }}/base-dist
-      - name: Verify the C kernels
+      - name: Verify the Wings C kernels
+        if: matrix.component == 'wings' && matrix.platform == 'manylinux-x86-64'
+        shell: bash
         run: |
           cmake -S tests/wings -B "$RUNNER_TEMP/wings-tests"
           cmake --build "$RUNNER_TEMP/wings-tests" --parallel 2
           ctest --test-dir "$RUNNER_TEMP/wings-tests" --output-on-failure
-      - name: Build and verify the companion
+      - name: Build, repair and audit the native wheel
+        shell: bash
         run: |
-          python -m pip install 'cibuildwheel>=3,<4' 'abi3audit>=0.0.24,<1'
-          python -m cibuildwheel papilio_tools/wings/_internal --output-dir "$RUNNER_TEMP/wings-dist"
-          python -m abi3audit --strict "$RUNNER_TEMP/wings-dist/"*.whl
-      - name: Exercise the installed companion
+          python -m pip install 'cibuildwheel>=4.3,<5' 'abi3audit>=0.0.24,<1'
+          python -m cibuildwheel "papilio_tools/$COMPONENT/_internal" --output-dir "$RUNNER_TEMP/native-dist"
+          python -m abi3audit --strict "$RUNNER_TEMP/native-dist/"*.whl
+      - name: Test the wheel without build dependencies on its native platform
+        if: '!matrix.alpine'
+        shell: bash
         working-directory: ${{ runner.temp }}
         run: |
-          python -m pip install 'pytest>=9,<10'
           wheels=(base-dist/*.whl)
-          python -m pip install --no-index --find-links=wings-dist "${wheels[0]}[wings]"
+          python -m pip install 'pytest>=9,<10'
+          python -m pip install --no-index --find-links=native-dist "${wheels[0]}[$COMPONENT]"
           python -m pip check
-          python -I -c "import _papilio_wings_native"
-          python -I -m pytest --import-mode=importlib "$GITHUB_WORKSPACE/tests/wings"
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+          if test "$COMPONENT" = numeric; then
+            python -I -c "import _papilio_tools_native._core"
+          else
+            python -I -c "import _papilio_wings_native"
+          fi
+          python -I -m pytest --import-mode=importlib "$GITHUB_WORKSPACE/tests/$COMPONENT"
+      - name: Test the wheel on Alpine, without a compiler
+        if: matrix.alpine
+        shell: bash
+        run: |
+          docker run --rm -e COMPONENT -e OPENBLAS_NUM_THREADS \
+            -v "$GITHUB_WORKSPACE:/project:ro" \
+            -v "$RUNNER_TEMP/base-dist:/base:ro" \
+            -v "$RUNNER_TEMP/native-dist:/native:ro" -w /tmp python:3.14-alpine sh -eu -c '
+              set -- /base/papilio_tools-*.whl
+              python -m pip install "pytest>=9,<10"
+              python -m pip install --no-index --find-links /native "$1[$COMPONENT]"
+              python -m pip check
+              if test "$COMPONENT" = numeric; then
+                python -I -c "import _papilio_tools_native._core"
+              else
+                python -I -c "import _papilio_wings_native"
+              fi
+              python -I -m pytest --import-mode=importlib "/project/tests/$COMPONENT"
+            '
+      - name: Build the standalone Wings source distribution
+        if: matrix.component == 'wings' && matrix.platform == 'manylinux-x86-64'
+        shell: bash
+        run: |
+          python -m pip install build twine
+          python -m build --sdist "papilio_tools/$COMPONENT/_internal" --outdir "$RUNNER_TEMP/native-dist"
+          python -m twine check --strict "$RUNNER_TEMP/native-dist/"*
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v7
         with:
-          name: wings-wheels
-          path: ${{ runner.temp }}/wings-dist/*.whl
+          name: ${{ matrix.component }}-wheels-${{ matrix.platform }}
+          path: ${{ runner.temp }}/native-dist/*
           if-no-files-found: error
 
   publish-companions:
     name: Publish ${{ matrix.project }}
     if: github.event_name == 'workflow_dispatch' && github.ref_type == 'tag' && inputs.publish
-    needs: [installed-package, numeric-wheel, wings-wheel]
+    needs: [installed-package, native-wheels]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     strategy:
@@ -210,7 +256,8 @@ jobs:
     steps:
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
-          name: ${{ matrix.artifact }}
+          pattern: ${{ matrix.artifact }}-*
+          merge-multiple: true
           path: dist/
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1
         with:

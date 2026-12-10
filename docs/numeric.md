@@ -6,22 +6,27 @@ NumPy nor pandas is an execution dependency.
 
 ## Install
 
-On Linux x86-64, install Numeric with:
+Install Numeric from a compatible binary wheel:
 
 ```sh
 python -m pip install --only-binary=:all: 'papilio-tools[numeric]'
 ```
 
-The extra selects the companion native wheel. It includes OpenBLAS for the
-supported platforms and does not compile C on your machine, use a system
+The extra selects the companion native wheel. It includes OpenBLAS and
+does not compile C on your machine, use a system
 OpenBLAS package, or install NumPy or SciPy. A plain Tools install has no
 native dependency.
+
+The release matrix builds for Linux (including Alpine), macOS, and Windows
+on x86-64 and ARM64. These wheels require regular CPython 3.11 or newer. Check the
+[release files](https://pypi.org/project/papilio-tools-numeric/#files) for
+what is available to install now.
 
 To build and test the Linux x86-64 wheelhouse from the checkout on a machine
 with Docker, use the same path as CI:
 
 ```sh
-python -m pip install build 'cibuildwheel>=3,<4'
+python -m pip install build 'cibuildwheel>=4.3,<5'
 python -m build --wheel --outdir wheelhouse
 python -m cibuildwheel papilio_tools/numeric/_internal --output-dir wheelhouse
 python -m pip install --no-index --find-links=wheelhouse 'papilio-tools[numeric]'
