@@ -12,9 +12,9 @@ import scipy_openblas32 as blas
 
 package = distribution("scipy-openblas32")
 license_path = next(p for p in package.files if p.as_posix().endswith("licenses/LICENSE.txt"))
-print(blas.get_include_dir())
-print(Path(blas.get_lib_dir()) / blas.get_library(fullname=True))
-print(package.locate_file(license_path))
+print(Path(blas.get_include_dir()).as_posix())
+print((Path(blas.get_lib_dir()) / blas.get_library(fullname=True)).as_posix())
+print(Path(package.locate_file(license_path)).as_posix())
 ]=]
     OUTPUT_VARIABLE openblas_paths
     OUTPUT_STRIP_TRAILING_WHITESPACE

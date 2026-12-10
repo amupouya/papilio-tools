@@ -4,6 +4,8 @@
 
 - Build and test Numeric and Wings wheels for Linux, Alpine, macOS, and
   Windows on x86-64 and ARM64. Bundle OpenBLAS with each Numeric wheel.
+- Keep Numeric variance and standard deviation stable with extreme inputs,
+  even on platforms without an extended-precision long double.
 
 ## 0.3.0
 

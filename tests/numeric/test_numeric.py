@@ -181,6 +181,9 @@ def test_float_special_values_follow_the_numeric_contract() -> None:
     huge = numeric.array([-1e308, 1e308], dtype=numeric.f64)
     assert isinf(numeric.var(huge))
     assert numeric.std(huge) == pytest.approx(1e308)
+    tiny = numeric.array([-1e-200, 1e-200], dtype=numeric.f64)
+    assert numeric.var(tiny) == 0.0
+    assert numeric.std(tiny) == pytest.approx(1e-200, abs=0)
 
 
 def test_common_float_kernels_at_both_widths() -> None:

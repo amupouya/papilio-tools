@@ -32,6 +32,35 @@ static Op parse_op(const char *name)
 
 static int read_bool(const char *value) { return *value != 0; }
 
+typedef struct {
+    long double scale;
+    long double mean;
+    long double m2;
+} Moments;
+
+static inline void add_moment(Moments *moments, long double value, Py_ssize_t count)
+{
+    const double magnitude = fabs((double)value);
+    // Keep moments in power-of-two units so differences and squares stay
+    // representable even when double and long double have the same range.
+    if (magnitude > 0.0 && (moments->scale == 0.0L ||
+                            0.5 * magnitude > moments->scale)) {
+        int exponent;
+        (void)frexp(magnitude, &exponent);
+        const long double scale = ldexp(0.5, exponent);
+        const long double ratio = moments->scale / scale;
+        moments->mean *= ratio;
+        moments->m2 *= ratio * ratio;
+        moments->scale = scale;
+    }
+
+    const long double x = moments->scale != 0.0L ? value / moments->scale : 0.0L;
+    const long double delta = x - moments->mean;
+    const long double weight = 1.0L / (long double)count;
+    moments->mean += delta * weight;
+    moments->m2 += delta * delta * (1.0L - weight);
+}
+
 #define VISIT(T, read, ...)                                                \
     for (Py_ssize_t i = 0; i < values->length; ++i) {                        \
         if (mask != NULL && !mask->data[i * mask->stride]) { continue; }    \
@@ -56,16 +85,16 @@ static int read_bool(const char *value) { return *value != 0; }
         return;                                                            \
     case VAR:                                                              \
     case STD: {                                                            \
-        long double mean = 0.0L, m2 = 0.0L;                                \
+        Moments moments = {0};                                            \
         VISIT(T, read,                                                     \
             if (!isfinite((double)x)) { result->real = NAN; return; }      \
-            const long double delta = (long double)x - mean;               \
-            mean += delta / (long double)++result->count;                   \
-            m2 += delta * ((long double)x - mean);                          \
+            add_moment(&moments, (long double)x, ++result->count);           \
         )                                                                  \
         if (result->count <= ddof) { result->real = NAN; return; }          \
-        const long double variance = m2 / (long double)(result->count - ddof);\
-        const long double metric = op == STD ? sqrtl(variance) : variance;\
+        const long double variance =                                      \
+            moments.m2 / (long double)(result->count - ddof);              \
+        const long double metric = moments.scale *                         \
+            (op == STD ? sqrtl(variance) : variance * moments.scale);       \
         result->real = metric > DBL_MAX ? INFINITY : (double)metric;        \
         return;                                                            \
     }

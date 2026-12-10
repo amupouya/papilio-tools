@@ -7,7 +7,7 @@
   <p>جعبه‌ابزار تایپ‌دار برای کشف ماژول‌ها، تنظیمات، دنباله‌ها، عملیات عددی، کوئری و تبدیل داده در برنامه‌های ماژولار پایتون</p>
   <p>بر پایهٔ کتابخانهٔ استاندارد پایتون، با افزونه‌های اختیاری از جمله <a href="https://docs.pydantic.dev/">Pydantic</a> و <a href="https://dishka.readthedocs.io/">Dishka</a></p>
   <p>
-    <a href="https://github.com/amupouya/papilio-tools/blob/main/CHANGELOG.md"><img alt="نسخهٔ مخزن 0.3.0" src="https://img.shields.io/badge/version-0.3.0-C64F2A"></a>
+    <a href="https://github.com/amupouya/papilio-tools/blob/main/CHANGELOG.md"><img alt="نسخهٔ مخزن 0.3.1" src="https://img.shields.io/badge/version-0.3.1-C64F2A"></a>
     <a href="https://pypi.org/project/papilio-tools/"><img alt="نسخهٔ منتشرشده در PyPI" src="https://img.shields.io/pypi/v/papilio-tools?color=C64F2A"></a>
     <a href="https://github.com/amupouya/papilio-tools/actions/workflows/ci.yml"><img alt="وضعیت CI روی main" src="https://github.com/amupouya/papilio-tools/actions/workflows/ci.yml/badge.svg?branch=main&amp;event=push"></a>
     <a href="https://t.me/papilio_framework"><img alt="کانال تلگرام Papilio" src="https://img.shields.io/badge/Telegram-Papilio-26A5E4?logo=telegram&amp;logoColor=white"></a>

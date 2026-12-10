@@ -7,7 +7,7 @@
   <p>Typed tools for modular Python applications, including discovery, settings, iterators, numeric operations, queries, and mapping.</p>
   <p>Built on the Python standard library, with optional integrations including <a href="https://docs.pydantic.dev/">Pydantic</a> and <a href="https://dishka.readthedocs.io/">Dishka</a></p>
   <p>
-    <a href="https://github.com/amupouya/papilio-tools/blob/main/CHANGELOG.md"><img alt="Repository version 0.3.0" src="https://img.shields.io/badge/version-0.3.0-C64F2A"></a>
+    <a href="https://github.com/amupouya/papilio-tools/blob/main/CHANGELOG.md"><img alt="Repository version 0.3.1" src="https://img.shields.io/badge/version-0.3.1-C64F2A"></a>
     <a href="https://pypi.org/project/papilio-tools/"><img alt="Published version on PyPI" src="https://img.shields.io/pypi/v/papilio-tools?color=C64F2A"></a>
     <a href="https://github.com/amupouya/papilio-tools/actions/workflows/ci.yml"><img alt="CI status on main" src="https://github.com/amupouya/papilio-tools/actions/workflows/ci.yml/badge.svg?branch=main&amp;event=push"></a>
     <a href="https://t.me/papilio_framework"><img alt="Papilio Telegram channel" src="https://img.shields.io/badge/Telegram-Papilio-26A5E4?logo=telegram&amp;logoColor=white"></a>
