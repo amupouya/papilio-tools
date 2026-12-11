@@ -72,6 +72,8 @@ gh workflow run ci.yml --ref v0.3.1 -f publish=true
 The workflow publishes the tested companion wheels and the Wings source
 distribution first, verifies the base wheel against both public dependencies,
 and then publishes the base
-distribution. It uses the same base files and notes for the GitHub release
-and announces that release through Papilio Relay. Bump a companion and its
-matching extra pin when that companion changes.
+distribution. It uses the same base files and notes for the GitHub release,
+then attempts a Telegram announcement through Papilio Relay. An announcement
+failure appears as a warning in the release workflow. The standalone
+announcement workflow reports delivery failures as errors. Bump a companion
+and its matching extra pin when that companion changes.
