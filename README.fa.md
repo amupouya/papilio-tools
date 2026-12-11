@@ -4,10 +4,10 @@
     <img src="https://raw.githubusercontent.com/amupouya/papilio-tools/main/assets/logo-light.webp" width="540" alt="Papilio Tools">
   </picture>
   <h1>Papilio Tools</h1>
-  <p>جعبه‌ابزار تایپ‌دار برای کشف ماژول‌ها، تنظیمات، دنباله‌ها، عملیات عددی، کوئری و تبدیل داده در برنامه‌های ماژولار پایتون</p>
+  <p>جعبه‌ابزار تایپ‌دار برای کشف ماژول‌ها، تنظیمات، دنباله‌ها، عملیات عددی، کوئری، تبدیل داده و اعتبارسنجی در برنامه‌های ماژولار پایتون</p>
   <p>بر پایهٔ کتابخانهٔ استاندارد پایتون، با افزونه‌های اختیاری از جمله <a href="https://docs.pydantic.dev/">Pydantic</a> و <a href="https://dishka.readthedocs.io/">Dishka</a></p>
   <p>
-    <a href="https://github.com/amupouya/papilio-tools/blob/main/CHANGELOG.md"><img alt="نسخهٔ مخزن 0.3.1" src="https://img.shields.io/badge/version-0.3.1-C64F2A"></a>
+    <a href="https://github.com/amupouya/papilio-tools/blob/main/CHANGELOG.md"><img alt="نسخهٔ مخزن 0.4.0" src="https://img.shields.io/badge/version-0.4.0-C64F2A"></a>
     <a href="https://pypi.org/project/papilio-tools/"><img alt="نسخهٔ منتشرشده در PyPI" src="https://img.shields.io/pypi/v/papilio-tools?color=C64F2A"></a>
     <a href="https://github.com/amupouya/papilio-tools/actions/workflows/ci.yml"><img alt="وضعیت CI روی main" src="https://github.com/amupouya/papilio-tools/actions/workflows/ci.yml/badge.svg?branch=main&amp;event=push"></a>
     <a href="https://t.me/papilio_framework"><img alt="کانال تلگرام Papilio" src="https://img.shields.io/badge/Telegram-Papilio-26A5E4?logo=telegram&amp;logoColor=white"></a>
@@ -37,6 +37,7 @@ Papilio Tools جعبه‌ابزار عمومی خانوادهٔ Papilio است. 
 | [**Numeric**][numeric] | روی بافرهای تایپ‌دار محاسبات عددی بومی انجام دهید. |
 | [**Wings**][wings] | روی مدل‌های معمولی یا کلیدهای آماده کوئری تایپ‌دار درون حافظه بنویسید. |
 | [**Mapper**][mapper] | تبدیل قابل استفادهٔ مجدد از رکورد به مدل یا تابع سازنده آماده کنید. |
+| [**Validators**][validators] | مقدارها و ردیف‌ها را اعتبارسنجی کنید و دسته‌ها را با قواعد و خطاهای دلخواه تطبیق دهید. |
 
 ## نصب
 
@@ -84,3 +85,4 @@ Papilio Tools با [مجوز MIT](https://github.com/amupouya/papilio-tools/blob
 [numeric]: https://github.com/amupouya/papilio-tools/blob/main/docs/numeric.md
 [wings]: https://github.com/amupouya/papilio-tools/blob/main/docs/wings.md
 [mapper]: https://github.com/amupouya/papilio-tools/blob/main/docs/mapper.md
+[validators]: https://github.com/amupouya/papilio-tools/blob/main/docs/validators.md

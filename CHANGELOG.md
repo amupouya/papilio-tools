@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0
+
+- Add [Validators](docs/validators.md) for value checks, custom predicates and
+  exceptions, and ordered batch matching with per-key errors.
+- Add `validate_each` to collect accepted rows and per-position errors in a
+  typed `BatchResult` without stopping at the first rejection.
+
 ## 0.3.1
 
 - Build and test Numeric and Wings wheels for Linux, Alpine, macOS, and

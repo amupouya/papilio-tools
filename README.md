@@ -4,10 +4,10 @@
     <img src="https://raw.githubusercontent.com/amupouya/papilio-tools/main/assets/logo-light.webp" width="540" alt="Papilio Tools">
   </picture>
   <h1>Papilio Tools</h1>
-  <p>Typed tools for modular Python applications, including discovery, settings, iterators, numeric operations, queries, and mapping.</p>
+  <p>Typed tools for modular Python applications, including discovery, settings, iterators, numeric operations, queries, mapping, and validation.</p>
   <p>Built on the Python standard library, with optional integrations including <a href="https://docs.pydantic.dev/">Pydantic</a> and <a href="https://dishka.readthedocs.io/">Dishka</a></p>
   <p>
-    <a href="https://github.com/amupouya/papilio-tools/blob/main/CHANGELOG.md"><img alt="Repository version 0.3.1" src="https://img.shields.io/badge/version-0.3.1-C64F2A"></a>
+    <a href="https://github.com/amupouya/papilio-tools/blob/main/CHANGELOG.md"><img alt="Repository version 0.4.0" src="https://img.shields.io/badge/version-0.4.0-C64F2A"></a>
     <a href="https://pypi.org/project/papilio-tools/"><img alt="Published version on PyPI" src="https://img.shields.io/pypi/v/papilio-tools?color=C64F2A"></a>
     <a href="https://github.com/amupouya/papilio-tools/actions/workflows/ci.yml"><img alt="CI status on main" src="https://github.com/amupouya/papilio-tools/actions/workflows/ci.yml/badge.svg?branch=main&amp;event=push"></a>
     <a href="https://t.me/papilio_framework"><img alt="Papilio Telegram channel" src="https://img.shields.io/badge/Telegram-Papilio-26A5E4?logo=telegram&amp;logoColor=white"></a>
@@ -38,6 +38,7 @@ modular applications.
 | [**Numeric**][numeric] | Work with typed buffers and native numeric operations. |
 | [**Wings**][wings] | Compose typed, in-memory queries over ordinary models or prepared keys. |
 | [**Mapper**][mapper] | Prepare a reusable conversion from records to a model or factory. |
+| [**Validators**][validators] | Check values, validate rows, and match batches with custom rules and errors. |
 
 ## Installation
 
@@ -85,3 +86,4 @@ Papilio Tools is released under the [MIT license](https://github.com/amupouya/pa
 [numeric]: https://github.com/amupouya/papilio-tools/blob/main/docs/numeric.md
 [wings]: https://github.com/amupouya/papilio-tools/blob/main/docs/wings.md
 [mapper]: https://github.com/amupouya/papilio-tools/blob/main/docs/mapper.md
+[validators]: https://github.com/amupouya/papilio-tools/blob/main/docs/validators.md
