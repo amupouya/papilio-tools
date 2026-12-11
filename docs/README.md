@@ -22,6 +22,9 @@ Use [Wings](wings.md) for typed in-memory queries, grouping, and joins.
 Use the [Mapper](mapper.md) to prepare reusable conversions to models or
 named factories.
 
+Use [Validators](validators.md) to apply value checks, validate rows, and
+match batches with application-defined errors.
+
 Use [Numeric](numeric.md) for typed buffers and native math. Its optional
 wheel is separate from the base Tools install.
 
