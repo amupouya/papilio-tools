@@ -35,6 +35,7 @@ def file_source(
 def _read_ini(path: Path) -> dict[str, object]:
     parser = ConfigParser(interpolation=None)
     parser.read(path, encoding="utf-8")
-    values: dict[str, object] = dict(parser.defaults())
+    defaults = parser.defaults()
+    values: dict[str, object] = dict(defaults)
     values.update((name, dict(parser[name])) for name in parser.sections())
     return values

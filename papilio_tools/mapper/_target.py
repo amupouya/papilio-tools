@@ -35,13 +35,16 @@ def _is_typed_dict(factory: object) -> bool:
     extensions = modules.get("typing_extensions")
     check = getattr(extensions, "is_typeddict", None)
     if callable(check):
-        return bool(check(factory))
+        is_model = check(factory)
+        return bool(is_model)
     return False
 
 
 def _typed_dict_fields(factory: Callable[..., object]) -> tuple[tuple[str, bool], ...]:
-    required = cast(frozenset[str], getattr(factory, "__required_keys__"))
-    hints = cast(Mapping[str, object], get_type_hints(factory, include_extras=True))
+    raw_required_keys = getattr(factory, "__required_keys__")
+    required = cast(frozenset[str], raw_required_keys)
+    annotations: object = get_type_hints(factory, include_extras=True)
+    hints = cast(Mapping[str, object], annotations)
     fields: list[tuple[str, bool]] = []
     for name, hint in hints.items():
         origin = get_origin(hint)
@@ -79,7 +82,8 @@ def _factory_target(factory: Callable[..., T]) -> Target[T]:
             required = parameter.default is Parameter.empty
             fields.append((parameter.name, required))
             positional &= parameter.kind is Parameter.POSITIONAL_OR_KEYWORD
-    return Target(tuple(fields), build, accepts_extra, positional)
+    fields_tuple = tuple(fields)
+    return Target(fields_tuple, build, accepts_extra, positional)
 
 
 def target_for(factory: Callable[..., T]) -> Target[T]:

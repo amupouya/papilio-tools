@@ -7,4 +7,5 @@ class SettingsProvider(Provider):
 
     def __init__(self, settings: BaseSettings, /) -> None:
         super().__init__(scope=Scope.APP)
-        self.provide(lambda: settings, provides=type(settings))
+        settings_type = type(settings)
+        self.provide(lambda: settings, provides=settings_type)

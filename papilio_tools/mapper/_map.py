@@ -44,7 +44,8 @@ def _positional(
     factory: Callable[..., T], names: tuple[str, ...]
 ) -> Callable[[object], T]:
     attrs: Callable[[object], tuple[object, ...]] = attrgetter(*names)
-    keys = cast(Callable[[object], tuple[object, ...]], itemgetter(*names))
+    key_reader = cast(Callable[..., Callable[[object], tuple[object, ...]]], itemgetter)
+    keys = key_reader(*names)
 
     def convert(source: object) -> T:
         value: object = source
@@ -84,7 +85,8 @@ def to(
     if not target.accepts_extra:
         unknown = fields.keys() - {name for name, _ in target.fields}
         if unknown:
-            names = ", ".join(sorted(unknown))
+            ordered = sorted(unknown)
+            names = ", ".join(ordered)
             raise TypeError(f"Unknown destination fields: {names}")
     if target.accepts_extra and not target.fields and not fields:
         raise TypeError("A destination without named fields needs explicit selectors")
@@ -95,7 +97,8 @@ def to(
     optional = tuple(
         name for name, needed in target.fields if not needed and name not in fields
     )
-    selectors = tuple(fields.items())
+    entries = fields.items()
+    selectors = tuple(entries)
 
     if target.positional and not selectors and not optional and len(required) > 1:
         return _positional(factory, required)

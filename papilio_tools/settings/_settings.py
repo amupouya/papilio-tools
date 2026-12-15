@@ -37,5 +37,6 @@ class Settings(BaseSettings):
         if file is None:
             return sources
 
-        source = file_source(settings_cls, Path(file).expanduser())
+        path = Path(file).expanduser()
+        source = file_source(settings_cls, path)
         return (*sources, source)

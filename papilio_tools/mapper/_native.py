@@ -30,9 +30,11 @@ def pydantic_schema(target: type[T]) -> _Schema[T] | None:
     if not isinstance(base, type) or not issubclass(target, base):
         return None
 
-    model_fields = cast(Mapping[str, _PydanticField], getattr(target, "model_fields"))
+    raw_model_fields = getattr(target, "model_fields")
+    model_fields = cast(Mapping[str, _PydanticField], raw_model_fields)
     fields = tuple((name, info.is_required()) for name, info in model_fields.items())
-    validate = cast(Callable[..., T], getattr(target, "model_validate"))
+    raw_model_validate = getattr(target, "model_validate")
+    validate = cast(Callable[..., T], raw_model_validate)
     if getattr(target, "__pydantic_root_model__", False):
 
         def build_root(values: dict[str, object]) -> T:
@@ -40,7 +42,8 @@ def pydantic_schema(target: type[T]) -> _Schema[T] | None:
 
         return fields, build_root
 
-    base_validate = cast(Callable[..., object], getattr(base, "model_validate"))
+    validator = getattr(base, "model_validate")
+    base_validate = cast(Callable[..., object], validator)
     if not {"by_name", "by_alias"} <= signature(base_validate).parameters.keys():
         message = "Pydantic destinations need 2.11+; use a factory on older versions"
         raise TypeError(message)
@@ -58,10 +61,10 @@ def msgspec_schema(target: type[T]) -> _Schema[T] | None:
         return None
 
     structs = getattr(module, "structs")
-    describe = cast(
-        Callable[[type[T]], tuple[_StructField, ...]], getattr(structs, "fields")
-    )
-    convert = cast(Callable[..., T], getattr(module, "convert"))
+    raw_fields = getattr(structs, "fields")
+    describe = cast(Callable[[type[T]], tuple[_StructField, ...]], raw_fields)
+    raw_convert = getattr(module, "convert")
+    convert = cast(Callable[..., T], raw_convert)
     members = describe(target)
     fields = tuple((member.name, member.required) for member in members)
     aliases = {

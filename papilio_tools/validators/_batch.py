@@ -51,11 +51,15 @@ def validate_each(
         if predicate(row):
             items.append(row)
         elif error is not None:
-            errors.append(error(index, row))
+            exception = error(index, row)
+            errors.append(exception)
         else:
             message = f"Item at index {index} did not satisfy the predicate"
-            errors.append(ValueError(message))
-    return BatchResult(tuple(items), tuple(errors))
+            failure = ValueError(message)
+            errors.append(failure)
+    items_tuple = tuple(items)
+    errors_tuple = tuple(errors)
+    return BatchResult(items_tuple, errors_tuple)
 
 
 @overload
@@ -106,7 +110,11 @@ def match_batch(
         if value in by_key:
             items.append(by_key[value])
         elif error is not None:
-            errors.append(error(index, value))
+            exception = error(index, value)
+            errors.append(exception)
         else:
-            errors.append(ValueError(f"No match for requested key at index {index}"))
-    return BatchResult(tuple(items), tuple(errors))
+            failure = ValueError(f"No match for requested key at index {index}")
+            errors.append(failure)
+    items_tuple = tuple(items)
+    errors_tuple = tuple(errors)
+    return BatchResult(items_tuple, errors_tuple)

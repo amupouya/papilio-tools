@@ -12,7 +12,11 @@ else:
 
     def _batch(source: Iterable[T], size: int, /) -> Iterator[tuple[T, ...]]:
         items = iter(source)
-        while batch := tuple(islice(items, size)):
+        while True:
+            chunk_items = islice(items, size)
+            batch = tuple(chunk_items)
+            if not batch:
+                break
             yield batch
 
 
@@ -25,7 +29,8 @@ def chunk(source: Iterable[T], size: int, /) -> Iterator[tuple[T, ...]]:
 
 def _windows(source: Iterable[T], size: int, /) -> Iterator[tuple[T, ...]]:
     items = iter(source)
-    window = deque(islice(items, size), maxlen=size)
+    chunk = islice(items, size)
+    window = deque(chunk, maxlen=size)
     if len(window) == size:
         yield tuple(window)
         for item in items:

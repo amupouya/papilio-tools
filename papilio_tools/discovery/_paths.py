@@ -12,7 +12,8 @@ def from_file(file: str | Path, /) -> Path:
     path = Path(file).absolute()
     mode = path.stat().st_mode
     if S_ISDIR(mode):
-        raise IsADirectoryError(EISDIR, "Expected a file", str(path))
+        path_text = str(path)
+        raise IsADirectoryError(EISDIR, "Expected a file", path_text)
     if not S_ISREG(mode):
         raise ValueError(f"Expected a regular file: {path}")
     return path
@@ -48,11 +49,10 @@ def find_named(*roots: str | Path, filename: str, recursive: bool = True) -> lis
     files: list[Path] = []
     for root in roots:
         entries = _entries(root, recursive=recursive)
-        files.extend(
-            sorted(
-                entry for entry in entries if entry.name == filename and entry.is_file()
-            )
+        ordered = sorted(
+            (entry for entry in entries if entry.name == filename and entry.is_file())
         )
+        files.extend(ordered)
     return merge_paths(*files)
 
 
@@ -71,8 +71,10 @@ def merge_paths(*paths: Path) -> list[Path]:
     matches: dict[Path, Path] = {}
     for path in paths:
         absolute = path.absolute()
-        matches.setdefault(absolute.resolve(), absolute)
-    return list(matches.values())
+        resolved = absolute.resolve()
+        matches.setdefault(resolved, absolute)
+    values = matches.values()
+    return list(values)
 
 
 def _entries(path: str | Path, *, recursive: bool) -> Iterator[Path]:
@@ -83,5 +85,6 @@ def _entries(path: str | Path, *, recursive: bool) -> Iterator[Path]:
 def _directory(path: str | Path) -> Path:
     root = Path(path).absolute()
     if not S_ISDIR(root.stat().st_mode):
-        raise NotADirectoryError(ENOTDIR, "Expected a directory", str(root))
+        root_text = str(root)
+        raise NotADirectoryError(ENOTDIR, "Expected a directory", root_text)
     return root

@@ -17,7 +17,8 @@ def classes(
         and issubclass(value, base)
         and (include_imported or value.__module__ == module.__name__)
     }
-    return list(matches.values())
+    values = matches.values()
+    return list(values)
 
 
 def objects(module: ModuleType, kind: type[T], /) -> list[T]:
@@ -25,7 +26,8 @@ def objects(module: ModuleType, kind: type[T], /) -> list[T]:
     matches = {
         id(value): value for value in _public_values(module) if isinstance(value, kind)
     }
-    return list(matches.values())
+    values = matches.values()
+    return list(values)
 
 
 @overload
