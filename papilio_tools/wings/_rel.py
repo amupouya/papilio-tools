@@ -27,8 +27,15 @@ def identity(value: T, /) -> T:
 def group(source: Iterable[T], key: Callable[[T], K], /) -> Iterator[Group[K, T]]:
     groups: dict[K, list[T]] = {}
     for item in source:
-        groups.setdefault(key(item), []).append(item)
-    return (Group(name, tuple(items)) for name, items in groups.items())
+        group_key = key(item)
+        groups.setdefault(group_key, []).append(item)
+
+    def grouped() -> Iterator[Group[K, T]]:
+        for name, items in groups.items():
+            members = tuple(items)
+            yield Group(name, members)
+
+    return grouped()
 
 
 def counts(source: Iterable[T], key: Callable[[T], K], /) -> Iterator[tuple[K, int]]:
@@ -36,7 +43,8 @@ def counts(source: Iterable[T], key: Callable[[T], K], /) -> Iterator[tuple[K, i
     for item in source:
         name = key(item)
         result[name] = result.get(name, 0) + 1
-    return iter(result.items())
+    entries = result.items()
+    return iter(entries)
 
 
 def aggregates(
@@ -51,7 +59,8 @@ def aggregates(
         name = key(item)
         state = result[name] if name in result else seed(name)
         result[name] = add(state, item)
-    return iter(result.items())
+    entries = result.items()
+    return iter(entries)
 
 
 def lookup(source: Iterable[T], key: Callable[[T], object], /) -> dict[object, list[T]]:
@@ -72,7 +81,8 @@ def groups_joined(
 ) -> Iterator[tuple[T, tuple[U, ...]]]:
     index = {name: tuple(members) for name, members in lookup(right, right_key).items()}
     for item in left:
-        yield item, index.get(left_key(item), ())
+        key = left_key(item)
+        yield (item, index.get(key, ()))
 
 
 def pairs(
@@ -86,7 +96,8 @@ def pairs(
     if how != "full":
         index = lookup(right, right_key)
         for item in left:
-            matches = index.get(left_key(item))
+            key_value = left_key(item)
+            matches = index.get(key_value)
             if matches is not None:
                 for match in matches:
                     yield item, match
@@ -148,4 +159,5 @@ def set_filter(
     intersect: bool,
     /,
 ) -> Iterator[T]:
-    return filter_keys(((key(item), item) for item in left), map(key, right), intersect)
+    mapped = map(key, right)
+    return filter_keys(((key(item), item) for item in left), mapped, intersect)

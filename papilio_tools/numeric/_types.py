@@ -58,7 +58,8 @@ class Array(Generic[T]):
 
     def tolist(self) -> list[T]:
         """Copy the array into a list of Python values."""
-        return cast("list[T]", self._view.tolist())
+        items = self._view.tolist()
+        return cast("list[T]", items)
 
 
 def _bool_byte(value: bool, /) -> int:
@@ -68,23 +69,27 @@ def _bool_byte(value: bool, /) -> int:
 
 
 def _pack_bool(values: Iterable[bool], /) -> View:
-    storage = bytes(map(_bool_byte, values))
+    mapped = map(_bool_byte, values)
+    storage = bytes(mapped)
     return memoryview(storage).cast("?")
 
 
 def _integer(name: str, kind: _IntFormat, width: int, /) -> DType[int]:
     def pack_values(values: Iterable[int], /) -> View:
-        return memoryview(pack(kind, values))
+        packed = pack(kind, values)
+        return memoryview(packed)
 
     return DType(name, kind, width, pack_values)
 
 
 def _pack_f32(values: Iterable[float], /) -> View:
-    return memoryview(pack("f", values))
+    packed = pack("f", values)
+    return memoryview(packed)
 
 
 def _pack_f64(values: Iterable[float], /) -> View:
-    return memoryview(pack("d", values))
+    packed = pack("d", values)
+    return memoryview(packed)
 
 
 bool_: Final[DType[bool]] = DType("bool", "?", 1, _pack_bool)

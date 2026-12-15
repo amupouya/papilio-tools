@@ -10,7 +10,8 @@ N = TypeVar("N", int, float)
 
 
 def _result(data: bytes, dtype: DType[T], /) -> Array[T]:
-    return Array(memoryview(data).cast(dtype.format), dtype)
+    view = memoryview(data).cast(dtype.format)
+    return Array(view, dtype)
 
 
 def _operand(values: Array[T], other: Array[T] | T, /) -> View | T:
@@ -25,13 +26,15 @@ def _operand(values: Array[T], other: Array[T] | T, /) -> View | T:
 
 def _like(op: str, values: Array[T], other: Array[T] | T, /) -> Array[T]:
     operand = _operand(values, other)
-    data = _core.binary(op, values.dtype.format, values.view(), operand)
+    buffer = values.view()
+    data = _core.binary(op, values.dtype.format, buffer, operand)
     return _result(data, values.dtype)
 
 
 def _compare(op: str, values: Array[T], other: Array[T] | T, /) -> Array[bool]:
     operand = _operand(values, other)
-    data = _core.binary(op, values.dtype.format, values.view(), operand)
+    buffer = values.view()
+    data = _core.binary(op, values.dtype.format, buffer, operand)
     return _result(data, bool_)
 
 
@@ -68,7 +71,8 @@ def div(
             raise TypeError("Numeric division requires a Python int or float scalar")
         operand = other
     dtype = f32 if values.dtype is f32 else f64
-    result = _core.binary("div", values.dtype.format, values.view(), operand)
+    buffer = values.view()
+    result = _core.binary("div", values.dtype.format, buffer, operand)
     return _result(result, dtype)
 
 
@@ -87,18 +91,21 @@ def pow(values: Array[float], other: Array[float] | float, /) -> Array[float]:
 
 
 def neg(values: Array[N], /) -> Array[N]:
-    data = _core.unary("neg", values.dtype.format, values.view())
+    buffer = values.view()
+    data = _core.unary("neg", values.dtype.format, buffer)
     return _result(data, values.dtype)
 
 
 def abs(values: Array[N], /) -> Array[N]:
-    data = _core.unary("abs", values.dtype.format, values.view())
+    buffer = values.view()
+    data = _core.unary("abs", values.dtype.format, buffer)
     return _result(data, values.dtype)
 
 
 def clip(values: Array[N], low: N, high: N, /) -> Array[N]:
     """Clamp numeric values to scalar bounds in one pass."""
-    data = _core.clip(values.dtype.format, values.view(), low, high)
+    buffer = values.view()
+    data = _core.clip(values.dtype.format, buffer, low, high)
     return _result(data, values.dtype)
 
 
@@ -139,7 +146,8 @@ def xor(values: Array[bool], other: Array[bool] | bool, /) -> Array[bool]:
 
 
 def not_(values: Array[bool], /) -> Array[bool]:
-    data = _core.unary("not", values.dtype.format, values.view())
+    buffer = values.view()
+    data = _core.unary("not", values.dtype.format, buffer)
     return _result(data, bool_)
 
 
@@ -150,12 +158,9 @@ def _reduce(
     ddof: int = 0,
     /,
 ) -> int | float:
+    buffer = values.view()
     return _core.reduce(
-        op,
-        values.dtype.format,
-        values.view(),
-        None if mask is None else mask.view(),
-        ddof,
+        op, values.dtype.format, buffer, None if mask is None else mask.view(), ddof
     )
 
 
@@ -225,7 +230,8 @@ def max(
 def mean(
     values: Array[int] | Array[float], /, *, where: Array[bool] | None = None
 ) -> float:
-    return float(_reduce("mean", values, where))
+    reduction = _reduce("mean", values, where)
+    return float(reduction)
 
 
 def var(
@@ -236,7 +242,8 @@ def var(
     ddof: int = 0,
 ) -> float:
     """Return the variance over the selected values."""
-    return float(_reduce("var", values, where, ddof))
+    reduction = _reduce("var", values, where, ddof)
+    return float(reduction)
 
 
 def std(
@@ -247,19 +254,22 @@ def std(
     ddof: int = 0,
 ) -> float:
     """Return the standard deviation over the selected values."""
-    return float(_reduce("std", values, where, ddof))
+    reduction = _reduce("std", values, where, ddof)
+    return float(reduction)
 
 
 def argmin(
     values: Array[int] | Array[float], /, *, where: Array[bool] | None = None
 ) -> int:
-    return int(_reduce("argmin", values, where))
+    reduction = _reduce("argmin", values, where)
+    return int(reduction)
 
 
 def argmax(
     values: Array[int] | Array[float], /, *, where: Array[bool] | None = None
 ) -> int:
-    return int(_reduce("argmax", values, where))
+    reduction = _reduce("argmax", values, where)
+    return int(reduction)
 
 
 def any(
@@ -268,7 +278,8 @@ def any(
     *,
     where: Array[bool] | None = None,
 ) -> bool:
-    return bool(_reduce("any", values, where))
+    reduction = _reduce("any", values, where)
+    return bool(reduction)
 
 
 def all(
@@ -277,7 +288,8 @@ def all(
     *,
     where: Array[bool] | None = None,
 ) -> bool:
-    return bool(_reduce("all", values, where))
+    reduction = _reduce("all", values, where)
+    return bool(reduction)
 
 
 def nnz(
@@ -287,13 +299,15 @@ def nnz(
     where: Array[bool] | None = None,
 ) -> int:
     """Count selected nonzero values."""
-    return int(_reduce("nnz", values, where))
+    reduction = _reduce("nnz", values, where)
+    return int(reduction)
 
 
 def _scan(
     values: Array[int] | Array[float], product: bool, /
 ) -> Array[int] | Array[float]:
-    data = _core.scan(values.dtype.format, values.view(), product)
+    buffer = values.view()
+    data = _core.scan(values.dtype.format, buffer, product)
     if values.dtype.format in ("b", "h", "i", "q"):
         return _result(data, i64)
     if values.dtype.format in ("B", "H", "I", "Q"):
@@ -329,12 +343,15 @@ def dot(left: Array[float], right: Array[float], /) -> float:
     """Return the inner product of two matching floating-point vectors."""
     if left.dtype is not right.dtype:
         raise TypeError("Numeric operands must have the same dtype")
-    return _core.dot(left.dtype.format, left.view(), right.view())
+    left_buffer = left.view()
+    right_buffer = right.view()
+    return _core.dot(left.dtype.format, left_buffer, right_buffer)
 
 
 def norm(values: Array[float], /) -> float:
     """Return the Euclidean norm of a floating vector."""
-    return _core.norm(values.dtype.format, values.view())
+    buffer = values.view()
+    return _core.norm(values.dtype.format, buffer)
 
 
 def quantile(
@@ -345,8 +362,9 @@ def quantile(
     where: Array[bool] | None = None,
 ) -> float:
     """Return a linear quantile of the selected values without reordering input."""
+    buffer = values.view()
     return _core.quantile(
-        values.dtype.format, values.view(), None if where is None else where.view(), q
+        values.dtype.format, buffer, None if where is None else where.view(), q
     )
 
 
@@ -375,5 +393,6 @@ def astype(
 ) -> Array[T]:
     """Explicitly convert to a supported dtype, rejecting out-of-range values."""
     require_dtype(dtype)
-    data = _core.cast(values.dtype.format, dtype.format, values.view())
+    buffer = values.view()
+    data = _core.cast(values.dtype.format, dtype.format, buffer)
     return _result(data, dtype)

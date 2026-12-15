@@ -80,13 +80,19 @@ class Query(Generic[T]):
         if plan is not None:
             cached = plan.cached(selector)
             if cached is not None:
-                source = seq.Seq(lambda: map(cached.__getitem__, plan.indices()))
+
+                def selected() -> Iterator[U]:
+                    indices = plan.indices()
+                    return map(cached.__getitem__, indices)
+
+                source = seq.Seq(selected)
                 return Query(source, measure=self.try_count)
         source = seq.Seq(lambda: map(selector, self))
         return Query(source, measure=self.try_count)
 
     def select_many(self, selector: Callable[[T], Iterable[U]], /) -> Query[U]:
-        return Query(seq.iter(self).flat_map(selector))
+        flattened = seq.iter(self).flat_map(selector)
+        return Query(flattened)
 
     def of_type(self, kind: type[U], /) -> Query[U]:
         def check(value: T) -> TypeGuard[U]:
@@ -116,76 +122,98 @@ class Query(Generic[T]):
             raise ValueError("take count must be nonnegative")
 
         def measure() -> int | None:
-            return _take_count(self.try_count(), count)
+            total = self.try_count()
+            return _take_count(total, count)
 
         if self._prepared is not None:
             plan = self._prepared.slice(0, count)
             return Query(plan, prepared=plan, measure=measure)
-        return Query(seq.iter(self).take(count), measure=measure)
+        taken = seq.iter(self).take(count)
+        return Query(taken, measure=measure)
 
     def skip(self, count: int, /) -> Query[T]:
         if count < 0:
             raise ValueError("skip count must be nonnegative")
 
         def measure() -> int | None:
-            return _skip_count(self.try_count(), count)
+            total = self.try_count()
+            return _skip_count(total, count)
 
         if self._prepared is not None:
             plan = self._prepared.slice(count, None)
             return Query(plan, prepared=plan, measure=measure)
-        return Query(seq.iter(self).skip(count), measure=measure)
+        skipped = seq.iter(self).skip(count)
+        return Query(skipped, measure=measure)
 
     def take_last(self, count: int, /) -> Query[T]:
         if count < 0:
             raise ValueError("take_last count must be nonnegative")
 
         def measure() -> int | None:
-            return _take_count(self.try_count(), count)
+            total = self.try_count()
+            return _take_count(total, count)
 
         if self._prepared is not None:
             plan = self._prepared.transform(lambda rows: take_tail(rows, count))
             return Query(plan, prepared=plan, measure=measure)
-        return Query(seq.Seq(lambda: take_tail(self, count)), measure=measure)
+        sequence = seq.Seq(lambda: take_tail(self, count))
+        return Query(sequence, measure=measure)
 
     def skip_last(self, count: int, /) -> Query[T]:
         if count < 0:
             raise ValueError("skip_last count must be nonnegative")
 
         def measure() -> int | None:
-            return _skip_count(self.try_count(), count)
+            total = self.try_count()
+            return _skip_count(total, count)
 
         if self._prepared is not None:
             plan = self._prepared.transform(lambda rows: skip_tail(rows, count))
             return Query(plan, prepared=plan, measure=measure)
-        return Query(seq.Seq(lambda: skip_tail(self, count)), measure=measure)
+        sequence = seq.Seq(lambda: skip_tail(self, count))
+        return Query(sequence, measure=measure)
 
     def take_while(self, predicate: Callable[[T], object], /) -> Query[T]:
         if self._prepared is not None:
             plan = self._prepared.filter(predicate, takewhile)
             return Query(plan, prepared=plan)
-        return Query(seq.iter(self).take_while(predicate))
+        taken = seq.iter(self).take_while(predicate)
+        return Query(taken)
 
     def skip_while(self, predicate: Callable[[T], object], /) -> Query[T]:
         if self._prepared is not None:
             plan = self._prepared.filter(predicate, dropwhile)
             return Query(plan, prepared=plan)
-        return Query(seq.iter(self).skip_while(predicate))
+        skipped = seq.iter(self).skip_while(predicate)
+        return Query(skipped)
 
     def chunk(self, size: int, /) -> Query[tuple[T, ...]]:
-        return Query(seq.iter(self).chunk(size))
+        chunks = seq.iter(self).chunk(size)
+        return Query(chunks)
 
     def reverse(self) -> Query[T]:
         if self._prepared is not None:
             plan = self._prepared.transform(_reversed)
             return Query(plan, prepared=plan, measure=self.try_count)
-        return Query(seq.Seq(lambda: _reversed(iter(self))), measure=self.try_count)
+
+        def reverse_items() -> Iterator[T]:
+            rows = iter(self)
+            return _reversed(rows)
+
+        sequence = seq.Seq(reverse_items)
+        return Query(sequence, measure=self.try_count)
 
     def shuffle(self, rng: Random | None = None, /) -> Query[T]:
         pick = rng.shuffle if rng is not None else shuffle_items
         if self._prepared is not None:
             plan = self._prepared.transform(lambda rows: _shuffled(rows, pick))
             return Query(plan, prepared=plan, measure=self.try_count)
-        source = seq.Seq(lambda: _shuffled(iter(self), pick))
+
+        def shuffled() -> Iterator[T]:
+            rows = iter(self)
+            return _shuffled(rows, pick)
+
+        source = seq.Seq(shuffled)
         return Query(source, measure=self.try_count)
 
     def concat(self, other: Iterable[U], /) -> Query[T | U]:
@@ -251,7 +279,12 @@ class Query(Generic[T]):
             source = set_prepared(self, other, lhs, rhs, pick, mode)
             return Query(source, prepared=source if isinstance(source, Plan) else None)
         if mode == SetOp.UNION:
-            return _lazy(lambda: seq.unique(chain(self, other), key=key))
+
+            def union_items() -> Iterator[T]:
+                combined = chain(self, other)
+                return seq.unique(combined, key=key)
+
+            return _lazy(union_items)
         return _lazy(lambda: set_filter(self, other, pick, mode == SetOp.INTERSECT))
 
     def union(
@@ -438,12 +471,15 @@ class Query(Generic[T]):
 
     def any(self, predicate: Callable[[T], object] | None = None, /) -> bool:
         if predicate is not None:
-            return any(map(predicate, self))
+            mapped = map(predicate, self)
+            return any(mapped)
         marker = object()
-        return next(iter(self), marker) is not marker
+        self_iter = iter(self)
+        return next(self_iter, marker) is not marker
 
     def all(self, predicate: Callable[[T], object], /) -> bool:
-        return all(map(predicate, self))
+        mapped = map(predicate, self)
+        return all(mapped)
 
     def contains(self, value: object, /) -> bool:
         return any(item is value or item == value for item in self)
@@ -480,7 +516,8 @@ class Query(Generic[T]):
 
     def first(self) -> T:
         try:
-            return next(iter(self))
+            self_iter = iter(self)
+            return next(self_iter)
         except StopIteration:
             raise ValueError("Query is empty") from None
 
@@ -491,7 +528,8 @@ class Query(Generic[T]):
     def first_or_default(self, default: U, /) -> T | U: ...
 
     def first_or_default(self, default: U | None = None, /) -> T | U | None:
-        return next(iter(self), default)
+        self_iter = iter(self)
+        return next(self_iter, default)
 
     def last(self) -> T:
         tail = deque(self, maxlen=1)
@@ -522,7 +560,8 @@ class Query(Generic[T]):
 
     def single(self) -> T:
         try:
-            return next(self._single_iter())
+            items = self._single_iter()
+            return next(items)
         except StopIteration:
             raise ValueError("Query is empty") from None
 
@@ -533,13 +572,15 @@ class Query(Generic[T]):
     def single_or_default(self, default: U, /) -> T | U: ...
 
     def single_or_default(self, default: U | None = None, /) -> T | U | None:
-        return next(self._single_iter(), default)
+        items = self._single_iter()
+        return next(items, default)
 
     def element_at(self, index: int, /) -> T:
         if index < 0:
             raise IndexError(index)
         try:
-            return next(islice(self, index, None))
+            chunk = islice(self, index, None)
+            return next(chunk)
         except StopIteration:
             raise IndexError(index) from None
 
@@ -644,8 +685,10 @@ class Query(Generic[T]):
         self, key: Callable[[T], K], value: Callable[[T], U] | None = None, /
     ) -> dict[K, T] | dict[K, U]:
         if value is None:
-            return _unique_dict(self._entries(key, identity))
-        return _unique_dict(self._entries(key, value))
+            pairs = self._entries(key, identity)
+            return _unique_dict(pairs)
+        entries = self._entries(key, value)
+        return _unique_dict(entries)
 
     @overload
     def to_lookup(self, key: Callable[[T], K], /) -> dict[K, tuple[T, ...]]: ...
@@ -659,8 +702,10 @@ class Query(Generic[T]):
         self, key: Callable[[T], K], value: Callable[[T], U] | None = None, /
     ) -> dict[K, tuple[T, ...]] | dict[K, tuple[U, ...]]:
         if value is None:
-            return _multimap(self._entries(key, identity))
-        return _multimap(self._entries(key, value))
+            pairs = self._entries(key, identity)
+            return _multimap(pairs)
+        entries = self._entries(key, value)
+        return _multimap(entries)
 
 
 class Ordered(Query[T]):

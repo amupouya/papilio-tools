@@ -68,10 +68,12 @@ def _bytes(values: tuple[object, ...], /) -> ColumnSpec:
     data = bytearray()
     for value in values:
         if isinstance(value, str):
-            data.extend(value.encode("utf-8", "surrogatepass"))
+            encoded = value.encode("utf-8", "surrogatepass")
+            data.extend(encoded)
         elif isinstance(value, bytes):
             data.extend(value)
-        offsets.append(len(data))
+        data_count = len(data)
+        offsets.append(data_count)
     return Kind.BYTES, bytes(data), _validity(values), offsets.tobytes()
 
 
@@ -115,12 +117,10 @@ def encode(values: tuple[object, ...], /) -> Encoding | None:
                 return None
             columns.append(column)
             domains.append((column[0], _is_text(field)))
-        return Encoding(
-            tuple(columns),
-            all(spec[2] is None for spec in columns),
-            tuple(domains),
-            True,
-        )
+        columns_tuple = tuple(columns)
+        domains_tuple = tuple(domains)
+        complete = all((spec[2] is None for spec in columns))
+        return Encoding(columns_tuple, complete, domains_tuple, True)
     column = _column(values)
     return (
         None

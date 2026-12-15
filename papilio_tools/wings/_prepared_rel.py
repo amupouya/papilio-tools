@@ -110,11 +110,14 @@ def set_prepared(
 
             return Seq(combine)
     if mode == SetOp.UNION:
-        return Seq(
-            lambda: distinct_keys(
-                chain(_keyed(left, lhs, key), _keyed(right, rhs, key))
-            )
-        )
+
+        def union() -> Iterator[T]:
+            left_items = _keyed(left, lhs, key)
+            right_items = _keyed(right, rhs, key)
+            combined = chain(left_items, right_items)
+            return distinct_keys(combined)
+
+        return Seq(union)
 
     def right_keys() -> Iterator[object]:
         return (name for name, _ in _keyed(right, rhs, key))
@@ -122,4 +125,10 @@ def set_prepared(
     intersect = mode == SetOp.INTERSECT
     if lhs is not None:
         return lhs.filter_keys(key, right_keys, intersect)
-    return Seq(lambda: filter_keys(_keyed(left, lhs, key), right_keys(), intersect))
+
+    def select() -> Iterator[T]:
+        items = _keyed(left, lhs, key)
+        keys = right_keys()
+        return filter_keys(items, keys, intersect)
+
+    return Seq(select)

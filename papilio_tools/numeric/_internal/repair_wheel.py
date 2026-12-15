@@ -9,7 +9,8 @@ from pathlib import Path
 
 def main(wheel: Path, destination: Path) -> None:
     package = distribution("scipy-openblas32")
-    library_dir = str(package.locate_file("scipy_openblas32/lib"))
+    library = package.locate_file("scipy_openblas32/lib")
+    library_dir = str(library)
     env = os.environ.copy()
     if sys.platform == "win32":
         command = [

@@ -53,7 +53,8 @@ def repeat(value: T, count: int, /) -> Query[T]:
             for _ in builtins.range(count):
                 yield value
 
-    return Query(Seq(start), measure=lambda: count)
+    sequence = Seq(start)
+    return Query(sequence, measure=lambda: count)
 
 
 def infinite_sequence(start: A, step: A, /) -> Query[A]:
@@ -63,7 +64,8 @@ def infinite_sequence(start: A, step: A, /) -> Query[A]:
             yield current
             current = current + step
 
-    return Query(Seq(gen))
+    sequence = Seq(gen)
+    return Query(sequence)
 
 
 def sequence(start: N, end: N, step: N, /) -> Query[N]:
@@ -91,4 +93,5 @@ def sequence(start: N, end: N, step: N, /) -> Query[N]:
                 return
             current = following
 
-    return Query(Seq(gen))
+    sequence = Seq(gen)
+    return Query(sequence)

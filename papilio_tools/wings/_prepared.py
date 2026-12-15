@@ -57,7 +57,8 @@ class Prepared(Sequence[T]):
         return self._rows[index]
 
     def entry(self, selector: Callable[[T], object], /) -> Entry[T] | None:
-        return self._entries.get(id(selector))
+        selector_id = id(selector)
+        return self._entries.get(selector_id)
 
 
 def prepare(
@@ -67,14 +68,17 @@ def prepare(
     *others: Callable[[R], object],
 ) -> Prepared[R]:
     """Evaluate the supplied selectors once per row, retaining the original rows."""
-    unique = tuple({id(fn): fn for fn in (selector, *others)}.values())
+    members = {id(fn): fn for fn in (selector, *others)}.values()
+    unique = tuple(members)
     rows: list[R] = []
     values: list[list[object]] = [[] for _ in unique]
-    inputs = tuple(zip(unique, values, strict=True))
+    pairs = zip(unique, values, strict=True)
+    inputs = tuple(pairs)
     for row in source:
         rows.append(row)
         for pick, column in inputs:
-            column.append(pick(row))
+            selected = pick(row)
+            column.append(selected)
 
     core = load()
     entries: dict[int, Entry[R]] = {}
@@ -82,9 +86,10 @@ def prepare(
         cached = tuple(column)
         column.clear()
         packed = encode(cached) if core is not None else None
-        handle = (
-            core.prepare_keys(len(cached), packed.columns) if core and packed else None
-        )
+        handle = None
+        if core and packed:
+            size = len(cached)
+            handle = core.prepare_keys(size, packed.columns)
         entries[id(pick)] = (
             Entry(
                 pick, cached, handle, packed.sortable, packed.domains, packed.composite
@@ -92,7 +97,8 @@ def prepare(
             if packed is not None
             else Entry(pick, cached, None, False)
         )
-    return Prepared(tuple(rows), entries, core)
+    rows_tuple = tuple(rows)
+    return Prepared(rows_tuple, entries, core)
 
 
 @dataclass(frozen=True, slots=True)
@@ -103,19 +109,26 @@ class Plan(Generic[T]):
 
     def indices(self) -> Iterator[int]:
         if self.buffer is not None:
-            return iter(self.buffer())
-        return iter(range(len(self.store))) if self.start is None else self.start()
+            buffer = self.buffer()
+            return iter(buffer)
+        if self.start is not None:
+            return self.start()
+        size = len(self.store)
+        positions = range(size)
+        return iter(positions)
 
     def native_rows(self) -> memoryview | None:
         if self.buffer is not None:
             return self.buffer()
         if self.start is None:
             return None
-        data = array(ROW_FORMAT, self.start())
+        rows = self.start()
+        data = array(ROW_FORMAT, rows)
         return memoryview(data)
 
     def __iter__(self) -> Iterator[T]:
-        return map(self.store.__getitem__, self.indices())
+        indices = self.indices()
+        return map(self.store.__getitem__, indices)
 
     def cached(self, selector: Callable[[T], U], /) -> tuple[U, ...] | None:
         entry = self.store.entry(selector)
@@ -148,16 +161,23 @@ class Plan(Generic[T]):
         found = self.cached(predicate)
 
         def keep(i: int) -> bool:
-            return (
-                bool(found[i]) if found is not None else bool(predicate(self.store[i]))
-            )
+            value = found[i] if found is not None else predicate(self.store[i])
+            return bool(value)
 
-        return Plan(self.store, lambda: choose(keep, self.indices()))
+        def selected() -> Iterator[int]:
+            indices = self.indices()
+            return choose(keep, indices)
+
+        return Plan(self.store, selected)
 
     def transform(
         self, transform: Callable[[Iterator[int]], Iterator[int]], /
     ) -> Plan[T]:
-        return Plan(self.store, lambda: transform(self.indices()))
+        def transformed() -> Iterator[int]:
+            indices = self.indices()
+            return transform(indices)
+
+        return Plan(self.store, transformed)
 
     def entries(
         self, key: Callable[[T], K], value: Callable[[T], U], /
@@ -170,7 +190,7 @@ class Plan(Generic[T]):
             yield name, result
 
     def slice(self, start: int, stop: int | None, /) -> Plan[T]:
-        return Plan(self.store, lambda: islice(self.indices(), start, stop))
+        return self.transform(lambda rows: islice(rows, start, stop))
 
     def distinct(self, key: Callable[[T], object], /) -> Plan[T] | None:
         entry = self.store.entry(key)
@@ -180,7 +200,8 @@ class Plan(Generic[T]):
         if core is not None and handle is not None:
 
             def native() -> memoryview:
-                selected = core.prepared_distinct(handle, self.native_rows())
+                row_indices = self.native_rows()
+                selected = core.prepared_distinct(handle, row_indices)
                 return memoryview(selected).cast(ROW_FORMAT)
 
             return Plan(self.store, buffer=native)
@@ -205,9 +226,11 @@ class Plan(Generic[T]):
             and entry is not None
             and entry.handle is not None
         ):
-            for members in core.prepared_group(entry.handle, self.native_rows()):
+            row_indices = self.native_rows()
+            for members in core.prepared_group(entry.handle, row_indices):
                 positions = memoryview(members).cast(ROW_FORMAT)
-                rows = tuple(map(self.store.__getitem__, positions))
+                selected_rows = map(self.store.__getitem__, positions)
+                rows = tuple(selected_rows)
                 yield Group(keys[positions[0]], rows)
             return
         groups: dict[K, list[T]] = {}
@@ -216,7 +239,8 @@ class Plan(Generic[T]):
             name = keys[i] if keys is not None else key(row)
             groups.setdefault(name, []).append(row)
         for name, rows in groups.items():
-            yield Group(name, tuple(rows))
+            rows_tuple = tuple(rows)
+            yield Group(name, rows_tuple)
 
     def count(self, key: Callable[[T], K], /) -> Iterator[tuple[K, int]]:
         keys = self.cached(key)
@@ -228,7 +252,8 @@ class Plan(Generic[T]):
             and entry is not None
             and entry.handle is not None
         ):
-            for i, count in core.prepared_count(entry.handle, self.native_rows()):
+            row_indices = self.native_rows()
+            for i, count in core.prepared_count(entry.handle, row_indices):
                 yield keys[i], count
             return
         counts: dict[K, int] = {}
@@ -270,9 +295,13 @@ class Plan(Generic[T]):
         if handles is None:
             return None
         core, a, b, _ = handles
-        return lambda: core.set_prepared(
-            a, self.native_rows(), b, other.native_rows(), mode
-        )
+
+        def combine() -> tuple[bytes, bytes]:
+            left_rows = self.native_rows()
+            right_rows = other.native_rows()
+            return core.set_prepared(a, left_rows, b, right_rows, mode)
+
+        return combine
 
     def filter_keys(
         self,
@@ -289,7 +318,8 @@ class Plan(Generic[T]):
                 if cached is not None
                 else ((key(self.store[i]), i) for i in self.indices())
             )
-            return filter_keys(source, keys(), intersect)
+            right_keys = keys()
+            return filter_keys(source, right_keys, intersect)
 
         return Plan(self.store, start)
 
@@ -304,7 +334,8 @@ class Plan(Generic[T]):
             and entry.handle is not None
             and entry.sortable
         ):
-            best = core.prepared_extreme(entry.handle, self.native_rows(), maximum)
+            row_indices = self.native_rows()
+            best = core.prepared_extreme(entry.handle, row_indices, maximum)
             if best is None:
                 raise ValueError("Query is empty")
             return self.store[best]
@@ -312,7 +343,8 @@ class Plan(Generic[T]):
         cached = self.cached(key)
         if cached is None:
             return choose(self, key=key)
-        best = choose(self.indices(), key=cached.__getitem__)
+        indices = self.indices()
+        best = choose(indices, key=cached.__getitem__)
         return self.store[best]
 
     def native_join(
@@ -329,8 +361,10 @@ class Plan(Generic[T]):
         core, a, b, match_nulls = handles
 
         def joined() -> Iterator[tuple[T | None, U | None]]:
+            row_indices = self.native_rows()
+            other_indices = other.native_rows()
             cursor = core.join_prepared(
-                a, self.native_rows(), b, other.native_rows(), mode, match_nulls
+                a, row_indices, b, other_indices, mode, match_nulls
             )
             while (pair := core.join_next(cursor)) is not None:
                 i, j = pair
@@ -358,13 +392,15 @@ class Plan(Generic[T]):
             options = tuple(packed)
 
             def native() -> memoryview:
-                selected = core.prepared_order(options, self.native_rows())
+                row_indices = self.native_rows()
+                selected = core.prepared_order(options, row_indices)
                 return memoryview(selected).cast(ROW_FORMAT)
 
             return Plan(self.store, buffer=native)
 
         def ordered() -> Iterator[int]:
-            ids = list(self.indices())
+            indices = self.indices()
+            ids = list(indices)
             for selector, descending in reversed(rules):
                 if selector is None:
                     values = cast("Sequence[SupportsRichComparison]", self.store)

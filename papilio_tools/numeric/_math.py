@@ -6,13 +6,17 @@ from ._types import Array, bool_
 
 def _real(op: str, values: Array[float], /) -> Array[float]:
     dtype = values.dtype
-    result = _core.unary(op, dtype.format, values.view())
-    return Array(memoryview(result).cast(dtype.format), dtype)
+    buffer = values.view()
+    result = _core.unary(op, dtype.format, buffer)
+    view = memoryview(result).cast(dtype.format)
+    return Array(view, dtype)
 
 
 def _classify(op: str, values: Array[float], /) -> Array[bool]:
-    result = _core.unary(op, values.dtype.format, values.view())
-    return Array(memoryview(result).cast("?"), bool_)
+    buffer = values.view()
+    result = _core.unary(op, values.dtype.format, buffer)
+    view = memoryview(result).cast("?")
+    return Array(view, bool_)
 
 
 def sqrt(values: Array[float], /) -> Array[float]:

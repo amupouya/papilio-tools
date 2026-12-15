@@ -126,7 +126,11 @@ class Packed(Generic[T]):
 
     def __iter__(self) -> Iterator[T]:
         rows = self.rows()
-        positions = range(len(self.view)) if rows is None else rows
+        if rows is None:
+            size = len(self.view)
+            positions = range(size)
+        else:
+            positions = rows
         return map(self.view.__getitem__, positions)
 
     def rows(self) -> memoryview | None:
@@ -143,21 +147,24 @@ class Packed(Generic[T]):
         return Packed(self.view, self.core, (*self.ops, op))
 
     def groups(self) -> Iterator[tuple[T, tuple[T, ...]]]:
-        for group in self.core.groups(self.view, self.rows()):
+        rows = self.rows()
+        for group in self.core.groups(self.view, rows):
             indices = memoryview(group).cast(ROW_FORMAT)
             key = self.view[indices[0]]
-            yield key, tuple(map(self.view.__getitem__, indices))
+            selected = map(self.view.__getitem__, indices)
+            yield (key, tuple(selected))
 
     def sum(self) -> int:
-        return self.core.sum(self.view, self.rows())
+        rows = self.rows()
+        return self.core.sum(self.view, rows)
 
     def compatible(self, other: Packed[object], /) -> bool:
         return (self.view.format in {"q", "l"}) == (other.view.format in {"q", "l"})
 
     def combine(self, other: Packed[U], op: SetOp, /) -> Iterator[T | U]:
-        data, sides = self.core.set(
-            self.view, self.rows(), other.view, other.rows(), op
-        )
+        rows = self.rows()
+        other_rows = other.rows()
+        data, sides = self.core.set(self.view, rows, other.view, other_rows, op)
         positions = memoryview(data).cast(ROW_FORMAT)
         for position, right in zip(positions, sides, strict=True):
             yield other.view[position] if right else self.view[position]
@@ -165,9 +172,9 @@ class Packed(Generic[T]):
     def join(
         self, other: Packed[U], op: JoinOp, /
     ) -> Iterator[tuple[T | None, U | None]]:
-        cursor = self.core.join_open(
-            self.view, self.rows(), other.view, other.rows(), op
-        )
+        rows = self.rows()
+        other_rows = other.rows()
+        cursor = self.core.join_open(self.view, rows, other.view, other_rows, op)
         while (match := self.core.join_next(cursor)) is not None:
             left, right = match
             yield (
