@@ -30,7 +30,28 @@ CI builds the wheel from the source distribution and installs it outside the
 checkout on Python 3.11, 3.12, 3.13, and 3.14. Update the version in the manifest,
 both READMEs, and the changelog together when preparing an approved release.
 
-For local companion builds on Linux x86-64, run:
+## Native components
+
+The public Python code lives in `src/papilio_tools`. Each C library in
+`native/` has its own headers, kernels and tests. Its sibling `-python`
+project owns CPython buffers, module initialization and wheel packaging.
+Run the C tests without installing Python development headers.
+
+```sh
+for component in numeric wings; do
+    cmake -S "native/$component" -B "build/$component"
+    cmake --build "build/$component"
+    ctest --test-dir "build/$component" --output-on-failure
+done
+```
+
+Standalone Numeric uses the portable dot and norm loops. Its Python build
+supplies OpenBLAS for eligible contiguous inputs. Each companion source
+distribution includes its own C library. To verify a rebuild from that
+archive, run `python -m build native/wings-python` or
+`python -m build native/numeric-python`.
+
+Build the companion wheels locally on Linux x86-64 with cibuildwheel.
 
 ```sh
 python -m pip install 'cibuildwheel>=4.3,<5'

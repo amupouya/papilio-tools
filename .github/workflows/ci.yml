@@ -176,13 +176,13 @@ jobs:
         with:
           name: distributions
           path: ${{ runner.temp }}/base-dist
-      - name: Verify the Wings C kernels
-        if: matrix.component == 'wings' && matrix.platform == 'manylinux-x86-64'
+      - name: Verify the standalone C kernels
+        if: matrix.platform == 'manylinux-x86-64'
         shell: bash
         run: |
-          cmake -S native/wings -B "$RUNNER_TEMP/wings-tests"
-          cmake --build "$RUNNER_TEMP/wings-tests" --parallel 2
-          ctest --test-dir "$RUNNER_TEMP/wings-tests" --output-on-failure
+          cmake -S "native/$COMPONENT" -B "$RUNNER_TEMP/kernel-tests"
+          cmake --build "$RUNNER_TEMP/kernel-tests" --parallel 2
+          ctest --test-dir "$RUNNER_TEMP/kernel-tests" --output-on-failure
       - name: Build, repair and audit the native wheel
         shell: bash
         run: |
@@ -223,13 +223,16 @@ jobs:
               fi
               python -I -m pytest --import-mode=importlib "/project/tests/$COMPONENT"
             '
-      - name: Build the standalone Wings source distribution
-        if: matrix.component == 'wings' && matrix.platform == 'manylinux-x86-64'
+      - name: Rebuild the companion from its source distribution
+        if: matrix.platform == 'manylinux-x86-64'
         shell: bash
         run: |
           python -m pip install build twine
-          python -m build --sdist "native/$COMPONENT-python" --outdir "$RUNNER_TEMP/native-dist"
-          python -m twine check --strict "$RUNNER_TEMP/native-dist/"*
+          python -m build "native/$COMPONENT-python" --outdir "$RUNNER_TEMP/rebuilt"
+          python -m twine check --strict "$RUNNER_TEMP/rebuilt/"* "$RUNNER_TEMP/native-dist/"*
+          if test "$COMPONENT" = wings; then
+            cp "$RUNNER_TEMP/rebuilt/"*.tar.gz "$RUNNER_TEMP/native-dist/"
+          fi
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v7
         with:
           name: ${{ matrix.component }}-wheels-${{ matrix.platform }}
