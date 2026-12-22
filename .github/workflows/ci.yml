@@ -180,7 +180,7 @@ jobs:
         if: matrix.component == 'wings' && matrix.platform == 'manylinux-x86-64'
         shell: bash
         run: |
-          cmake -S tests/wings -B "$RUNNER_TEMP/wings-tests"
+          cmake -S native/wings -B "$RUNNER_TEMP/wings-tests"
           cmake --build "$RUNNER_TEMP/wings-tests" --parallel 2
           ctest --test-dir "$RUNNER_TEMP/wings-tests" --output-on-failure
       - name: Build, repair and audit the native wheel

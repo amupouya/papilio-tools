@@ -1,9 +1,3 @@
-cmake_minimum_required(VERSION 3.26)
-project(wings_kernel_tests LANGUAGES C)
-
-enable_testing()
-add_subdirectory("../../native/wings-python" wings)
-
 foreach(target IN ITEMS kernels query)
     add_executable(wings_${target} test_${target}.c)
     target_link_libraries(wings_${target} PRIVATE papilio_wings)

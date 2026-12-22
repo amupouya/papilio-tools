@@ -1,5 +1,5 @@
 [build-system]
-requires = ["scikit-build-core>=0.11,<2"]
+requires = ["scikit-build-core>=1.0,<2"]
 build-backend = "scikit_build_core.build"
 
 [project]
@@ -16,6 +16,7 @@ dependencies = []
 cmake.version = ">=3.26"
 wheel.py-api = "cp311"
 wheel.packages = []
+sdist.force-include = { "../wings" = "wings" }
 
 [tool.cibuildwheel]
 build = "cp311-*"
