@@ -37,7 +37,7 @@ static int matches(const char *actual, char format)
             (actual[0] == 'L' && (format == 'I' || format == 'Q')));
 }
 
-int num_view_open(NumView *result, PyObject *input, char format, Py_ssize_t size)
+int num_view_open(NumBuffer *result, PyObject *input, char format, Py_ssize_t size)
 {
     Py_buffer *view = &result->view;
     if (PyObject_GetBuffer(input, view, PyBUF_FORMAT | PyBUF_STRIDES) < 0) {
@@ -49,25 +49,25 @@ int num_view_open(NumView *result, PyObject *input, char format, Py_ssize_t size
                view->suboffsets != NULL) {
         PyErr_SetString(PyExc_TypeError, "Unexpected native Numeric buffer format");
     } else {
-        result->data = view->buf;
-        result->length = view->shape[0];
-        result->stride = view->strides[0];
+        result->span.data = view->buf;
+        result->span.length = view->shape[0];
+        result->span.stride = view->strides[0];
         return 0;
     }
     PyBuffer_Release(view);
     return -1;
 }
 
-int num_same_length(const NumView *left, const NumView *right)
+int num_same_length(const NumBuffer *left, const NumBuffer *right)
 {
-    if (left->length == right->length) {
+    if (left->span.length == right->span.length) {
         return 0;
     }
     PyErr_SetString(PyExc_ValueError, "Numeric operands must have the same length");
     return -1;
 }
 
-void num_view_close(NumView *value)
+void num_view_close(NumBuffer *value)
 {
     if (value->view.obj != NULL) {
         PyBuffer_Release(&value->view);
@@ -144,8 +144,8 @@ static int read_scalar(NumScalar *scalar, PyObject *input, char format)
     return -1;
 }
 
-int num_operand_open(NumView *result, NumScalar *storage, PyObject *input,
-                     char format, const NumView *left)
+int num_operand_open(NumBuffer *result, NumScalar *storage, PyObject *input,
+                     char format, const NumBuffer *left)
 {
     if (PyObject_CheckBuffer(input)) {
         if (num_view_open(result, input, format, num_itemsize(format)) < 0) {
@@ -156,9 +156,9 @@ int num_operand_open(NumView *result, NumScalar *storage, PyObject *input,
     if (read_scalar(storage, input, format) < 0) {
         return -1;
     }
-    result->data = (const char *)storage;
-    result->length = left->length;
-    result->stride = 0;
+    result->span.data = (const char *)storage;
+    result->span.length = left->span.length;
+    result->span.stride = 0;
     return 0;
 }
 
