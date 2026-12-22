@@ -26,7 +26,7 @@ list(GET openblas_paths 1 openblas_library)
 list(GET openblas_paths 2 openblas_license)
 
 Python3_add_library(_core MODULE USE_SABI 3.11 WITH_SOABI
-    buffer.c core.c numeric.c reduce.c scan.c cast.c blas.c quantile.c)
+    src/buffer.c src/core.c src/numeric.c src/reduce.c src/scan.c src/cast.c src/blas.c src/quantile.c)
 target_compile_features(_core PRIVATE c_std_11)
 target_include_directories(_core SYSTEM PRIVATE "${openblas_include}")
 target_link_libraries(_core PRIVATE "${openblas_library}")

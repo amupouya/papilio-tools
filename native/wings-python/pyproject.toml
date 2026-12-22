@@ -16,7 +16,6 @@ dependencies = []
 cmake.version = ">=3.26"
 wheel.py-api = "cp311"
 wheel.packages = []
-sdist.include = ["*.c", "*.h", "CMakeLists.txt", "LICENSE", "README.md"]
 
 [tool.cibuildwheel]
 build = "cp311-*"

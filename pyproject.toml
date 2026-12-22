@@ -48,16 +48,6 @@ dev = [
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/papilio_tools"]
-exclude = [
-    "/src/papilio_tools/numeric/_internal/*.c",
-    "/src/papilio_tools/numeric/_internal/*.h",
-    "/src/papilio_tools/numeric/_internal/CMakeLists.txt",
-    "/src/papilio_tools/numeric/_internal/pyproject.toml",
-    "/src/papilio_tools/numeric/_internal/README.md",
-    "/src/papilio_tools/numeric/_internal/repair_wheel.py",
-    "/src/papilio_tools/numeric/_internal/LICENSE",
-    "/src/papilio_tools/wings/_internal/",
-]
 
 [tool.hatch.build.targets.sdist]
 only-include = [
