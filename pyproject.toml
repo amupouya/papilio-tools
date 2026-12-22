@@ -47,16 +47,16 @@ dev = [
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["papilio_tools"]
+packages = ["src/papilio_tools"]
 exclude = [
-    "/papilio_tools/numeric/_internal/*.c",
-    "/papilio_tools/numeric/_internal/*.h",
-    "/papilio_tools/numeric/_internal/CMakeLists.txt",
-    "/papilio_tools/numeric/_internal/pyproject.toml",
-    "/papilio_tools/numeric/_internal/README.md",
-    "/papilio_tools/numeric/_internal/repair_wheel.py",
-    "/papilio_tools/numeric/_internal/LICENSE",
-    "/papilio_tools/wings/_internal/",
+    "/src/papilio_tools/numeric/_internal/*.c",
+    "/src/papilio_tools/numeric/_internal/*.h",
+    "/src/papilio_tools/numeric/_internal/CMakeLists.txt",
+    "/src/papilio_tools/numeric/_internal/pyproject.toml",
+    "/src/papilio_tools/numeric/_internal/README.md",
+    "/src/papilio_tools/numeric/_internal/repair_wheel.py",
+    "/src/papilio_tools/numeric/_internal/LICENSE",
+    "/src/papilio_tools/wings/_internal/",
 ]
 
 [tool.hatch.build.targets.sdist]
@@ -69,7 +69,7 @@ only-include = [
     "README.md",
     "assets",
     "docs",
-    "papilio_tools",
+    "src",
     "pyproject.toml",
     "scripts/release-notes.sh",
     "tests",
@@ -85,6 +85,6 @@ target-version = "py311"
 select = ["E", "F", "I"]
 
 [tool.pyright]
-include = ["papilio_tools", "tests"]
+include = ["src/papilio_tools", "tests"]
 pythonVersion = "3.11"
 typeCheckingMode = "strict"

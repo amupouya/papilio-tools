@@ -35,8 +35,8 @@ For local companion builds on Linux x86-64, run:
 ```sh
 python -m pip install 'cibuildwheel>=4.3,<5'
 python -m build --wheel --outdir wheelhouse
-python -m cibuildwheel papilio_tools/numeric/_internal --output-dir wheelhouse
-python -m cibuildwheel papilio_tools/wings/_internal --output-dir wheelhouse
+python -m cibuildwheel src/papilio_tools/numeric/_internal --output-dir wheelhouse
+python -m cibuildwheel src/papilio_tools/wings/_internal --output-dir wheelhouse
 python -m pip install --no-index --find-links=wheelhouse 'papilio-tools[numeric,wings]'
 ```
 

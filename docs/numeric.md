@@ -28,7 +28,7 @@ with Docker, use the same path as CI:
 ```sh
 python -m pip install build 'cibuildwheel>=4.3,<5'
 python -m build --wheel --outdir wheelhouse
-python -m cibuildwheel papilio_tools/numeric/_internal --output-dir wheelhouse
+python -m cibuildwheel src/papilio_tools/numeric/_internal --output-dir wheelhouse
 python -m pip install --no-index --find-links=wheelhouse 'papilio-tools[numeric]'
 ```
 
