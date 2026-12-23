@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1
+
+- Share the ascending and descending sort directions with `from papilio_tools.search import SortDirection`.
+
 ## 0.4.0
 
 - Add [Validators](docs/validators.md) for value checks, custom predicates and
